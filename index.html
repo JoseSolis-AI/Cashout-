@@ -106,7 +106,7 @@ section.view{display:none}section.view.on{display:block}
 </style>
 <section class="view" id="v-stats">
 <h1 class="pagehd">Insights</h1>
-<div class="sec"><div class="mnav"><button id="mPrev" aria-label="Previous month">‹</button><h2 id="mTitle"></h2><button id="mNext" aria-label="Next month">›</button></div><div id="recap"></div><h3 style="font-size:16px;margin:20px 0 8px">Calendar</h3><div class="cal" id="cal"></div><div id="calDay"></div></div>
+<div class="sec"><div class="mnav"><button id="mPrev" aria-label="Previous month">‹</button><h2 id="mTitle"></h2><button id="mNext" aria-label="Next month">›</button></div><div id="recap"></div><h3 style="font-size:16px;margin:20px 0 8px">Calendar</h3><div class="cal" id="ecal"></div><div id="calDay"></div></div>
 <div class="sec"><h2>Totals</h2><div id="totals"></div><p class="small">Year totals are handy at tax time. Not tax advice.</p></div>
 <div class="sec"><h2>By shift</h2><div class="hbars" id="byShift"></div><p class="small">Average take-home per shift.</p></div>
 <div class="sec"><h2>Best days</h2><div class="hbars" id="byDay"></div></div>
@@ -542,7 +542,7 @@ function renderRecap() {
     let cells = ['S','M','T','W','T','F','S'].map(d => `<span class="h">${d}</span>`).join('') + '<i></i>'.repeat(first.getDay());
     for (let d = 1; d <= dim; d++) { const k = iso(new Date(RM.getFullYear(), RM.getMonth(), d)), v = byD[k] || 0, a = v ? .18 + .82 * v / mx : 0;
       cells += `<button data-cal="${k}" class="${k === tk ? 'today ' : ''}${k === CALSEL ? 'sel ' : ''}${a > .6 ? 'hot' : ''}" style="${v ? `background:rgba(0,210,106,${a.toFixed(2)})` : ''}" aria-label="${fmtD(parse(k))}${v ? ' ' + money(v) : ''}">${d}${v ? `<small>${cmp(v)}</small>` : ''}</button>`; }
-    $('cal').innerHTML = cells;
+    $('ecal').innerHTML = cells;
     const dsh = CALSEL && parse(CALSEL).getMonth() === RM.getMonth() && parse(CALSEL).getFullYear() === RM.getFullYear() ? S.log.filter(e => e.kind === 'shift' && e.date === CALSEL) : null;
     $('calDay').innerHTML = dsh ? `<div class="calDay"><b>${parse(CALSEL).toLocaleDateString(undefined, {weekday:'long', month:'short', day:'numeric'})}</b>${dsh.length ? dsh.map(e => `<div class="kv"><span>${esc(e.shift)} · ${esc(e.jobName || job(e.job).name)}${e.note ? ' · ' + esc(e.note) : ''}</span><b>${money(calc(e).total)}</b></div>`).join('') : '<div class="kv"><span>No shifts logged</span></div>'}</div>` : ''; }
   $('recap').innerHTML = pace + `<div class="stats4"><div><span>Earned</span><b>${money(tot.t)}</b></div><div><span>Spent</span><b>${money(spent)}</b></div><div><span>Set aside</span><b>${money(saved)}</b></div><div><span>Real hourly</span><b>${tot.h ? money2(tot.t / tot.h) : '—'}</b></div><div><span>Cash tips</span><b>${money(tot.c)}</b></div><div><span>Card tips</span><b>${money(tot.k)}</b></div>${tipPct != null ? `<div><span>Tips % of sales</span><b>${Math.round(tipPct)}%</b></div>` : ''}${cov.n ? `<div><span>Tips per guest</span><b>${money2(cov.tips / cov.n)}</b></div><div><span>Sales per guest</span><b>${money2(cov.sales / cov.n)}</b></div>` : ''}</div>` + `<h3 style="font-size:16px;margin:18px 0 0">Where your spending went</h3>` + donut + `<p class="small">${sh.length} shift${sh.length === 1 ? '' : 's'} · ${Math.round(tot.h)} hours</p>`;
