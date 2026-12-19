@@ -149,7 +149,8 @@ details.row{padding:0}details.row > summary{cursor:pointer;list-style:none;displ
 .cele .box{background:var(--card);border-radius:28px;padding:32px 24px;text-align:center;max-width:360px;width:100%;position:relative;overflow:hidden}
 .cele .ring{width:84px;height:84px;border-radius:50%;background:var(--grn);margin:0 auto 18px;display:grid;place-items:center}.cele .ring svg{width:44px;height:44px;stroke:#000;stroke-width:3;fill:none;stroke-linecap:round;stroke-linejoin:round}
 .cele h2{font-size:28px;margin:0 0 8px}
-.cele .stuffBox{text-align:left}.stuffBox h2,.stuffBox > p{text-align:center}.stuffBox h2{font-size:24px}.stuffBox p{margin:0 0 10px}
+.cele .stuffBox{text-align:left}.proList div{padding:9px 0;border-bottom:1px solid var(--line);font-size:16px}.proPrice{text-align:center;font-size:18px;margin:14px 0 4px!important;color:var(--ink)!important}
+.lockrow{width:100%;display:flex;justify-content:space-between;align-items:center;background:var(--card);border:0;border-radius:14px;padding:14px 16px;margin-top:8px;color:var(--mute);font-size:15px;text-align:left}.lockrow b{color:var(--ink);font-weight:600}.lockrow em{font-style:normal;font-weight:700;font-size:12px;color:#000;background:var(--grn);border-radius:10px;padding:3px 9px}.stuffBox h2,.stuffBox > p{text-align:center}.stuffBox h2{font-size:24px}.stuffBox p{margin:0 0 10px}
 .env{display:flex;align-items:center;gap:12px;padding:11px 0;border-bottom:1px solid var(--line)}.env:last-child{border:0}
 .env .ic{width:38px;height:26px;border-radius:5px;flex:none;position:relative;overflow:hidden}.env .ic::after{content:'';position:absolute;left:-2px;right:-2px;top:-14px;height:26px;border-bottom:2px solid rgba(0,0,0,.35);transform:skewY(0);clip-path:polygon(0 0,100% 0,50% 100%);background:rgba(255,255,255,.25)}
 .env span{flex:1;min-width:0}.env span small{display:block;color:var(--mute);font-size:13px}.env b{font-size:22px;font-weight:700}
@@ -193,6 +194,8 @@ details.row{padding:0}details.row > summary{cursor:pointer;list-style:none;displ
 <p class="small">The day your money month starts over. Use the day after rent is due.</p>
 <h3 style="font-size:17px;margin-top:22px">Your split</h3><p class="small">When you log money and pick "Split like normal," this is where it goes.</p><p id="splitEx" style="font-size:15px;margin:8px 0 14px"></p><label>Quick pick</label><div class="seg" id="presetSeg"></div><label>Or set your own (must add to 100%)</label><div class="grid2" id="sSplit"></div><p class="small" id="splitTot"></p>
 </details>
+<div class="sec"><h2>Cashout Pro</h2><p class="small" id="proStatus"></p><button class="pill wide" id="proBtn" data-pro="">See Pro</button></div>
+<div class="sec"><h2>Help and feedback</h2><p class="small" id="helpNote"></p><button class="ghost" id="fbBtn">Send feedback</button><button class="ghost" id="rateBtn">Rate Cashout ⭐</button><a class="linkb" href="about.html" target="_blank" rel="noopener" style="display:inline-block;margin-right:16px">About and FAQ</a><a class="linkb" href="privacy.html" target="_blank" rel="noopener">Privacy policy</a></div>
 <div class="sec"><h2>Sounds</h2><p class="small">A little cha-ching when you save money.</p><div class="seg" id="sndSeg"></div></div>
 <div class="sec"><h2>After each shift</h2><p class="small">Show how to split tonight's cash into envelopes.</p><div class="seg" id="stuffSeg"></div></div>
 <div class="sec"><h2>Backup</h2><p class="small" id="bkLast"></p><p class="small">Your data stays on this phone. Save a backup file now and then, and keep it somewhere safe like Google Drive.</p><button class="pill wide" id="bkFile">Save backup file</button><button class="ghost" id="bkCopy">Copy backup code instead</button><label for="bkPick">Restore from a backup file</label><input type="file" id="bkPick" accept=".json,application/json"><label for="bkIn">Restore: paste a backup code here</label><textarea id="bkIn" placeholder="Paste backup code"></textarea><button class="ghost" id="bkRestore">Restore from backup</button></div>
@@ -251,6 +254,7 @@ nav .log .plus svg{width:26px;height:26px;stroke-width:2.6}
 <div class="sheet" id="ed" role="dialog" aria-modal="true" aria-label="Edit"><div class="hd"><button id="edCancel">Cancel</button><span></span><span style="width:44px"></span></div><div class="q ed"><h2 id="edTitle"></h2><div id="edBody"></div><p class="small" id="edErr" style="color:var(--warn)"></p></div><div class="ft"><button class="skip" id="edDel">Delete</button><button class="next" id="edSave">Save</button></div></div>
 <div class="sheet" id="schedEd" role="dialog" aria-modal="true" aria-label="Your schedule"><div class="hd"><button id="scCancel">Cancel</button><span></span><span style="width:44px"></span></div><div class="q"><h2>Your schedule</h2><p class="hint">Tap the days you work. Tap again for a double. Tap once more to clear.</p><div class="cal" id="cal"></div><p class="small">Only mark days you know. After your last marked day, the app estimates until you add more.</p></div><div class="ft"><button class="next" id="scSave">Save</button></div></div>
 <div class="cele" id="cele" role="dialog" aria-modal="true" aria-label="Celebration"><div class="box" id="celeBox"><div class="ring"><svg viewBox="0 0 24 24"><path d="M5 12l5 5L20 7"/></svg></div><h2 id="celeT"></h2><p id="celeP"></p><button class="pill wide" id="celeOk">Nice</button></div></div>
+<div class="cele" id="proSheet" role="dialog" aria-modal="true" aria-label="Cashout Pro"><div class="box stuffBox"><h2>Cashout Pro</h2><p id="proWhy"></p><div class="proList"><div>🫙 Tip Jar: steady weekly pay</div><div>✉️ Envelope split after every shift</div><div>📅 Month-ahead meter</div><div>🧾 Unlimited bills and goals</div><div>💸 No Tax on Tips tracker and tax export</div><div>🏆 Records, streaks and deeper insights</div></div><p class="proPrice"><b>$9.99 once</b> · no subscription</p><p class="small" id="proNote">Buying through Google Play is coming soon. Have a code?</p><input id="proCode" class="tin" placeholder="Unlock code" autocomplete="off" style="height:50px;font-size:17px;background:var(--card2)"><button class="pill wide" id="proUnlock" style="margin-top:10px">Unlock</button><button class="linkb" id="proClose" style="display:block;margin:8px auto 0">Not now</button></div></div>
 <div class="cele" id="stuff" role="dialog" aria-modal="true" aria-label="Split your cash"><div class="box stuffBox"><h2>Stuff your envelopes</h2><p id="stuffSub"></p><div id="stuffRows"></div><button class="pill wide" id="stuffOk">Done</button><button class="linkb" id="stuffNever" style="display:block;margin:8px auto 0">Don't show this after shifts</button></div></div>
 <div class="toast" id="toast"><span id="toastMsg"></span><button id="undo">Undo</button></div>
 </div>
@@ -302,6 +306,13 @@ function sample() {
 }
 function blank() { const s = sample(); return {...s, sample:false, jobs:[], log:[], bills:[], goals:[], payAnchor:'', billStart:iso(today())}; }
 
+/* ---------- Pro ----------
+   PRO_GATE false = everything free (testing). Set true for the Google Play release. */
+const PRO_GATE = false, TRIAL_DAYS = 7, SUPPORT_EMAIL = '', PLAY_URL = '', TEST_CODE = 'CASHOUT-TEST';
+const gateOn = () => PRO_GATE || S.proGate === true;
+const trialLeft = () => S.trialStart ? Math.max(0, TRIAL_DAYS - Math.floor((today() - parse(S.trialStart)) / DAY)) : TRIAL_DAYS;
+const isPro = () => !gateOn() || S.sample || S.pro === true || trialLeft() > 0;
+const lockRow = f => `<button class="lockrow" data-pro="${f}"><span>🔒 <b>${f}</b></span><em>Pro</em></button>`;
 let S;
 try { S = JSON.parse(localStorage.getItem(KEY)); } catch (e) {}
 if (window.claude?.hot?.data?.S) S = window.claude.hot.data.S;
@@ -309,6 +320,7 @@ let firstRun = false;
 if (!S || !S.log) { S = sample(); firstRun = true; }
 if (!+S.takeHome) S.takeHome = 80;
 if (!S.deds) S.deds = [];
+if (!S.trialStart) S.trialStart = iso(today());
 if (!S.billsV3) { S.log.forEach(e => { if (e.kind === 'billpaid' && e.fromPot == null) e.fromPot = 0; }); S.billsV3 = true; }
 if (!S.billsV2) { const t0 = today(), cd0 = Math.min(28, Math.max(1, +S.cycleDay || 1)); S.bills.forEach(b => { if (b.next) { const n = occ(b, t0, addDays(t0, 400))[0]; if (n) b.next = iso(n); } }); S.billStart = iso(t0.getDate() >= cd0 ? new Date(t0.getFullYear(), t0.getMonth(), cd0) : new Date(t0.getFullYear(), t0.getMonth() - 1, cd0)); S.billsV2 = true; }
 S.jobs.forEach(j => { if (!j.tips) j.tips = +j.tip ? [{to:'Tip-out', base:'sales', pct:+j.tip, amt:0}] : []; });
@@ -420,14 +432,14 @@ function model() {
   const stash = b => sum(S.log.filter(e => e.kind === 'stash' && e.bucket === b), e => +e.amount);
   const buffer = partAll('buffer') + sum(shifts, bonusOf) + stash('buffer') - out('From buffer');
   const tax = partAll('tax') + stash('tax') - out('From tax set-aside');
-  const jarOn = !!(S.jar && S.jar.on);
+  const jarOn = !!(S.jar && S.jar.on && isPro());
   const spentCycle = sum(spends.filter(e => inCycle(e) && !String(e.cat).startsWith('From ')), e => +e.amount) + sum(S.log.filter(e => (e.kind === 'save' || (e.kind === 'stash' && (jarOn || e.bucket !== 'jar'))) && inCycle(e)), e => +e.amount);
   let spendLeft = partCyc('spend') + moved('spend') - sum(shifts.filter(inCycle), bonusOf) - spentCycle;
   const jarShare = e => (norm(e) ? amtOf(e) * S.split.spend / 100 : 0) - bonusOf(e);
   const earned28 = shifts.concat(pays).filter(e => { const d = parse(e.date); return d > addDays(t, -28) && d <= t; });
   const jarSuggest = Math.max(0, Math.floor(sum(earned28, jarShare) / (span / 7) * 0.9 / 5) * 5);
   let jar = null; const J = S.jar;
-  if (J && J.on && J.since) {
+  if (J && J.on && J.since && isPro()) {
     const ex = new Set(J.ex || []), inJ = e => e.date >= J.since && parse(e.date) <= t && !ex.has(e.id);
     const hist = (J.hist || []).slice().sort((a, b) => a.from < b.from ? -1 : 1);
     const cfgAt = d => { let c = hist[0] || {}; hist.forEach(h => { if (h.from <= d) c = h; }); return {amt: +c.amt || 0, freq: c.freq || J.freq || 'week', day: c.day ?? J.day}; };
@@ -488,7 +500,7 @@ function render() {
   $('dateLine').textContent = m.t.toLocaleDateString(undefined, {weekday:'long', month:'long', day:'numeric'});
   $('sampleNote').style.display = S.sample ? '' : 'none';
   if (!S.bills.length) { $('msg').textContent = 'Let\'s set you up'; $('msgSub').textContent = 'Add your bills in Settings to see where you stand.'; }
-  else if (!m.need) { $('msg').innerHTML = '<span class="g">All bills covered</span>'; $('msgSub').textContent = m.ahead && m.ahead.days > 0 ? (m.ahead.days >= 30 ? 'You\'re a full month ahead.' : 'You\'re ' + m.ahead.days + (m.ahead.days === 1 ? ' day' : ' days') + ' ahead on next month.') + ' Extra keeps you ahead.' : 'Extra money goes to savings and spending.'; }
+  else if (!m.need) { $('msg').innerHTML = '<span class="g">All bills covered</span>'; $('msgSub').textContent = isPro() && m.ahead && m.ahead.days > 0 ? (m.ahead.days >= 30 ? 'You\'re a full month ahead.' : 'You\'re ' + m.ahead.days + (m.ahead.days === 1 ? ' day' : ' days') + ' ahead on next month.') + ' Extra keeps you ahead.' : 'Extra money goes to savings and spending.'; }
   else if (!m.needAfter) { $('msg').innerHTML = '<span class="g">You\'re on track</span>'; $('msgSub').textContent = 'Your ' + (m.next ? fmtD(m.next) : 'next') + ' check covers the rest of your bills.'; }
   else { $('msg').innerHTML = '<span class="w">' + moneyR(Math.ceil(m.perShift)) + '</span> a shift'; $('msgSub').textContent = 'covers the rest of your bills · ' + m.shiftsLeft + ' shifts left this bill month' + (m.useSc ? (m.beyond > 0 ? ' (your schedule + estimate)' : ' (from your schedule)') : ''); }
   $('cash').textContent = money(m.cashCycle - m.cashSpent);
@@ -506,7 +518,7 @@ function render() {
   requestAnimationFrame(() => ['cash', 'bank', 'check'].forEach(id => { const el = $(id); el.style.fontSize = ''; let f = 28; while (el.scrollWidth > el.clientWidth && f > 14) { f -= 1; el.style.fontSize = f + 'px'; } }));
 
   $('billSum').textContent = S.bills.length ? money(Math.max(0, m.billPot)) + ' set aside' : '';
-  { const a = m.ahead; $('ahead').innerHTML = a ? `<div class="item ahead"><div class="l"><b>${a.days >= 30 ? 'A month ahead' : a.days + (a.days === 1 ? ' day' : ' days') + ' ahead'}</b><span class="tag ${a.days >= 30 ? 't-ok' : 't-warn'}">${a.days >= 30 ? Math.floor(a.days / 30) > 1 ? Math.floor(a.days / 30) + ' months ✓' : '✓' : 'Goal: a month'}</span></div><div class="bar"><i style="width:${Math.min(100, a.days / 30 * 100)}%"></i></div><div class="l small"><span>${a.days >= 30 ? 'Next month\'s bills are already set aside' : 'Extra set aside toward next month'}</span><span>${a.days >= 30 ? '' : money(a.more) + ' to go'}</span></div></div>` : ''; }
+  { const a = isPro() ? m.ahead : null; $('ahead').innerHTML = a ? `<div class="item ahead"><div class="l"><b>${a.days >= 30 ? 'A month ahead' : a.days + (a.days === 1 ? ' day' : ' days') + ' ahead'}</b><span class="tag ${a.days >= 30 ? 't-ok' : 't-warn'}">${a.days >= 30 ? Math.floor(a.days / 30) > 1 ? Math.floor(a.days / 30) + ' months ✓' : '✓' : 'Goal: a month'}</span></div><div class="bar"><i style="width:${Math.min(100, a.days / 30 * 100)}%"></i></div><div class="l small"><span>${a.days >= 30 ? 'Next month\'s bills are already set aside' : 'Extra set aside toward next month'}</span><span>${a.days >= 30 ? '' : money(a.more) + ' to go'}</span></div></div>` : ''; }
   const lab = {ok:['Covered','t-ok'], warn:['Building','t-warn'], bad:['Due soon','t-bad'], late:['Past due','t-bad']};
   $('bills').innerHTML = m.bills.length ? m.bills.map(b => `<div class="item"><div class="l"><b>${esc(b.name)}</b><span class="tag ${lab[b.st][1]}">${lab[b.st][0]}</span></div><div class="bar"><i style="width:${b.need ? Math.min(100, b.cov / b.need * 100) : 100}%;background:${b.st === 'bad' ? 'var(--warn)' : 'var(--grn)'}"></i></div><div class="l small"><span>${money(b.cov)} / ${money(b.need)} · ${b.dl < 0 ? 'was due ' + fmtD(b.nd) : b.dl === 0 ? 'due today' : 'due ' + fmtD(b.nd) + ' (' + b.dl + 'd)'}</span><button class="paid${S.log.some(e => e.kind === 'billpaid' && e.bill === b.id && e.date === iso(m.t)) ? ' done' : ''}" data-paid="${b.id}">${S.log.some(e => e.kind === 'billpaid' && e.bill === b.id && e.date === iso(m.t)) ? 'Paid ✓' : 'Paid'}</button></div></div>`).join('') : '<p class="empty">No bills yet. Add them in Settings.</p>';
 
@@ -521,7 +533,7 @@ function render() {
     $('jarSub').textContent = f >= 1 ? 'Full' : '';
     if (prevJar != null && jr.bal > prevJar + .004) { countUp($('jarAmt'), prevJar, jr.bal); dropCoin(); } else $('jarAmt').textContent = money(jr.bal);
     prevJar = jr.bal; } else prevJar = null;
-  const jarRow = jr ? '' : `<button class="brow" data-bk="jar"><span><b>Tip Jar</b><small>A jar that pays you steady spending money, even on slow weeks</small></span><b class="t-ok">Set up ›</b></button>`;
+  const jarRow = jr ? '' : !isPro() ? lockRow('Tip Jar') : `<button class="brow" data-bk="jar"><span><b>Tip Jar</b><small>A jar that pays you steady spending money, even on slow weeks</small></span><b class="t-ok">Set up ›</b></button>`;
   $('buckets').innerHTML = jarRow + [['buffer', 'Slow-week buffer', 'Fills up on its own from every shift', m.buffer], ['taxout', 'Tax set-aside', 'Fills up on its own from every shift', m.tax], ['spend', 'Spending money left', jr ? (jr.short > 0.005 ? (jr.week < 0.005 ? 'Tip Jar is empty right now · it refills as you log shifts' : 'Tip Jar was low · paid you ' + money(jr.week) + ' of ' + money(jr.lastAmt) + ' this ' + UNIT[jr.freq][0]) : UNIT[jr.freq][2] + ': ' + money(jr.weekly) + ' · next pay ' + (jr.freq === 'day' ? 'tomorrow' : fmtD(jr.nextPay))) : 'What\'s left this bill month to spend', m.spendLeft]].map(([k, l, h, v]) => `<button class="brow" data-bk="${k}"><span><b>${l}</b><small>${h}</small></span><b style="${v < 0 ? 'color:var(--bad)' : ''}">${money(v)}</b></button>`).join('') + '<p class="small">Tap one to add extra, take money out, or log spending. Change how much goes to each in Settings → Advanced. Tax set-aside is savings only, not tax advice.</p>';
 
   { const t = m.t, lm = new Date(t.getFullYear(), t.getMonth() - 1, 1), key = lm.getFullYear() + '-' + lm.getMonth();
@@ -532,7 +544,7 @@ function render() {
     const g = m.goals.find(x => x.target && x.saved >= x.target && !S.cele['g' + x.id]);
     const bk = 'b' + iso(m.start);
     if (g) { S.cele['g' + g.id] = 1; save(); celebrate(g.name + ' goal reached', 'You saved ' + money(g.target) + '. That\'s real money set aside.'); }
-    else if (m.ahead && m.ahead.days >= 30 && !S.cele.ahead30) { S.cele.ahead30 = 1; save(); celebrate('A full month ahead', 'This month\'s bills are covered and next month\'s are already set aside. You\'re living on last month\'s money now.'); }
+    else if (isPro() && m.ahead && m.ahead.days >= 30 && !S.cele.ahead30) { S.cele.ahead30 = 1; save(); celebrate('A full month ahead', 'This month\'s bills are covered and next month\'s are already set aside. You\'re living on last month\'s money now.'); }
     else if (S.bills.length && m.total && !m.need && !S.cele[bk]) { S.cele[bk] = 1; save(); celebrate('All bills covered', 'Every bill this bill month is covered. Extra now starts getting you ahead on next month.'); }
   }
   renderStats(m); renderSettings(); renderBackup();
@@ -618,7 +630,8 @@ function renderStats(m) {
     $('exports').innerHTML = yrs.map(yy => `<button class="ghost" data-exp="${yy}">Export ${yy} tips for taxes</button>`).join('');
     const qy = m.shifts.filter(e => e.date.startsWith(String(y))).reduce((a, e) => a + qualTips(e), 0), ag = m.shifts.filter(e => e.date.startsWith(String(y))).reduce((a, e) => a + (+e.autoGrat || 0), 0);
     const ntt = y >= 2025 && y <= 2028 && ty.n ? `<h3>No Tax on Tips · ${y}</h3><div class="ntt"><div class="l"><span>Qualified tips so far (estimate)</span><b>${money(qy)}</b></div><div class="bar"><i style="width:${Math.min(100, qy / 25000 * 100)}%"></i></div><div class="l small"><span>Up to ${money(Math.min(qy, 25000))} could be deducted</span><span>limit $25,000</span></div><details class="nttd"><summary>How this works ›</summary><p class="small">Your cash and card tips plus tip-outs you got, minus tip-outs you paid${ag ? ' and ' + money(ag) + ' in auto-gratuity' : ''}. Automatic large-party charges don't count. Your tips need to be reported to your job (or on Form 4137). The full deduction is for income under $150,000 ($300,000 married filing jointly). It's for federal income tax only. Social Security, Medicare and state taxes still apply. Starting with 2026, check box 12 code TP on your W-2. Not tax advice.</p></details></div>` : '';
-    $('totals').innerHTML = `<div class="tots">${line('This week', tw)}${line('Last week', lw)}${yb(y + ' so far', ty)}${ntt}${ly.n ? yb(String(y - 1), ly) : ''}</div>`; }
+    $('totals').innerHTML = isPro() ? `<div class="tots">${line('This week', tw)}${line('Last week', lw)}${yb(y + ' so far', ty)}${ntt}${ly.n ? yb(String(y - 1), ly) : ''}</div>` : `<div class="tots">${line('This week', tw)}${line('Last week', lw)}</div>` + lockRow('Year totals') + lockRow('No Tax on Tips tracker');
+    if (!isPro()) { $('exports').innerHTML = lockRow('Tax export'); $('records').innerHTML = lockRow('Records'); $('streak').textContent = ''; ['byShift', 'byDay', 'byJob'].forEach(id => { $(id).innerHTML = lockRow({byShift:'By shift', byDay:'Best days', byJob:'By job and role'}[id]); }); } }
   const desc = e => { const d = fmtD(parse(e.date)); return e.kind === 'shift' ? [`${d} · ${esc(e.shift)}`, money(calc(e).total)] : e.kind === 'pay' ? [`${d} · Paycheck`, money(e.amount)] : e.kind === 'have' ? [`${d} · ${e.dest === 'jar' ? 'Extra money → Tip Jar' : e.fix ? 'Cash correction' : 'Money I already had'}`, money(e.amount)] : e.kind === 'save' ? [`${d} · To goal`, money(e.amount)] : e.kind === 'stash' ? [`${d} · To ${(e.bucket === 'tax' ? 'tax set-aside' : e.bucket === 'jar' ? 'Tip Jar' : 'buffer')}`, money(e.amount)] : [`${d} · ${esc(e.cat)}`, '-' + money(e.amount)]; };
   const rec = S.log.filter(e => e.kind !== 'billpaid' && !e.fix).slice().sort((a, b) => a.date < b.date ? 1 : a.date > b.date ? -1 : 0).slice(0, 3);
   $('recentWrap').style.display = rec.length && !S.sample ? '' : 'none';
@@ -645,6 +658,10 @@ function renderSettings() {
   $('sGoals').innerHTML = S.goals.map(g => `<button class="brow" data-ed="goals:${g.id}"><span><b>${esc(g.name)}</b><small>${g.by ? 'By ' + fmtD(parse(g.by)) : 'Whenever'}</small></span><b>${money(+g.target || 0)}</b></button>`).join('');
   $('sDeds').innerHTML = (S.deds || []).map(x => `<button class="brow" data-ed="deds:${x.id}"><span><b>${esc(x.name)}</b><small>${x.freq === 'month' ? 'Once a month' : 'Every check'}</small></span><b>${money(+x.amt || 0)}</b></button>`).join('');
   $('sJobs').innerHTML = S.jobs.map(j => `<button class="brow" data-ed="jobs:${j.id}"><span><b>${esc(j.name)}</b><small>$${(+j.rate || 0).toFixed(2)}/hr · ${(j.tips || []).length ? j.tips.map(r => esc(r.to) + ' ' + (r.base === 'flat' ? '$' + r.amt : r.pct + '% of ' + {sales:'sales', alcohol:'alcohol', tips:'tips', other:'other sales'}[r.base])).join(', ') : 'no tip-out'}</small></span></button>`).join('');
+  $('proStatus').textContent = !gateOn() ? 'Everything is unlocked while Cashout is in testing.' : S.pro ? 'Pro is unlocked. Thank you!' : trialLeft() > 0 ? 'Free trial: ' + trialLeft() + (trialLeft() === 1 ? ' day' : ' days') + ' of Pro left.' : 'You\'re on the free version. Your saved data is safe.';
+  $('proBtn').style.display = gateOn() && !S.pro ? '' : 'none';
+  $('fbBtn').style.display = SUPPORT_EMAIL ? '' : 'none'; $('rateBtn').style.display = PLAY_URL ? '' : 'none';
+  $('helpNote').textContent = SUPPORT_EMAIL ? 'Something confusing or broken? Tell us.' : 'Feedback and ratings are coming soon.';
   $('sndSeg').innerHTML = [[1, 'On'], [0, 'Off']].map(([v, l]) => `<button data-snd="${v}" class="${(S.sound !== false) === !!v ? 'on' : ''}">${l}</button>`).join('');
   $('stuffSeg').innerHTML = [[1, 'On'], [0, 'Off']].map(([v, l]) => `<button data-stf="${v}" class="${(!S.stuffOff) === !!v ? 'on' : ''}">${l}</button>`).join('');
   $('payAnchor').value = S.payAnchor; $('paySeg').innerHTML = [[7, 'Every week'], [14, 'Every 2 weeks'], [15, 'Twice a month'], [30, 'Once a month']].map(([v, l]) => `<button data-pe="${v}" class="${+S.payEvery === v ? 'on' : ''}">${l}</button>`).join(''); $('takeHome').value = S.takeHome; $('cycleDay').value = S.cycleDay;
@@ -748,11 +765,11 @@ document.addEventListener('click', e => {
     if (gone.kind === 'billpaid') { const b = S.bills.find(x => x.id === gone.bill); if (b && gone.due && (!b.next || gone.due < b.next)) { fx = [b, b.next]; b.next = gone.due; } }
     save(); render(); toast(gone.kind === 'billpaid' && fx ? 'Payment removed · ' + gone.name + ' due ' + fmtD(parse(gone.due)) + ' again' : 'Deleted', () => { S.log.splice(i, 0, gone); if (fx) fx[0].next = fx[1]; }); }
 });
-$('addBill').onclick = () => openEd('bills', null);
+$('addBill').onclick = () => { if (!isPro() && S.bills.length >= 3) return openPro('Unlimited bills'); openEd('bills', null); };
 document.addEventListener('click', e => { const o = e.target.closest('[data-ord]'); if (o) { S.billOrder = o.dataset.ord; save(); render(); }
   const mv = e.target.closest('[data-mv]'); if (mv) { const [i, d] = mv.dataset.mv.split(':').map(Number), j = i + d; if (j >= 0 && j < S.bills.length) { [S.bills[i], S.bills[j]] = [S.bills[j], S.bills[i]]; save(); render(); } } });
 $('paySeg').addEventListener('click', e => { const b = e.target.closest('[data-pe]'); if (b) { S.payEvery = +b.dataset.pe; S.sample = false; save(); render(); } });
-$('addGoal').onclick = () => openEd('goals', null);
+$('addGoal').onclick = () => { if (!isPro() && S.goals.length >= 1) return openPro('Unlimited goals'); openEd('goals', null); };
 $('addJob').onclick = () => openEd('jobs', null);
 $('addDed').onclick = () => openEd('deds', null);
 $('bkNow').onclick = () => $('bkFile').click();
@@ -788,6 +805,10 @@ function celebrate(title, sub) {
   $('cele').classList.add('on'); sfx('cash');
 }
 let AC = null;
+function openPro(why) { $('proWhy').textContent = (why ? why + ' is part of Pro. ' : '') + (gateOn() && !S.pro && trialLeft() === 0 ? 'Your free trial ended. Everything you saved is still here.' : 'Unlock the full money plan.'); $('proCode').value = ''; $('proSheet').classList.add('on'); }
+document.addEventListener('click', e => { const b = e.target.closest('[data-pro]'); if (b) openPro(b.dataset.pro); });
+$('proClose').onclick = () => $('proSheet').classList.remove('on');
+$('proUnlock').onclick = () => { if ($('proCode').value.trim().toUpperCase() === TEST_CODE) { S.pro = true; save(); $('proSheet').classList.remove('on'); render(); sfx('cash'); toast('Pro unlocked. Thank you!'); } else toast('That code didn\'t work.'); };
 function showStuff(e, after) {
   const c = calc(e), cash = Math.floor(c.inHand + .0001); if (cash < 1) { if (after) after(); return; }
   const m = model(), sp = S.split, nm = !e.dest || e.dest === 'split', raw = {bills:0, savings:0, buffer:0, tax:0, spend:0};
@@ -801,6 +822,8 @@ function showStuff(e, after) {
   STUFF_AFTER = after || null; $('stuff').classList.add('on');
 }
 let STUFF_AFTER = null;
+$('fbBtn').onclick = () => { location.href = 'mailto:' + SUPPORT_EMAIL + '?subject=' + encodeURIComponent('Cashout feedback'); };
+$('rateBtn').onclick = () => { window.open(PLAY_URL, '_blank', 'noopener'); };
 $('stuffOk').onclick = () => { $('stuff').classList.remove('on'); const f = STUFF_AFTER; STUFF_AFTER = null; if (f) setTimeout(f, 200); };
 $('stuffNever').onclick = () => { S.stuffOff = true; save(); $('stuffOk').onclick(); toast('Turned off. Turn it back on in Settings.'); };
 function sfx(kind) {
@@ -988,7 +1011,7 @@ function next() {
       else if (R1.week.v > R0.week.v + .004 && R1.week.k === wk) rec = ['New record: best week ever', money(R1.week.v) + ' this week. Your old best was ' + money(R0.week.v) + '.'];
       else if (R0.dow[g] && R1.dow[g].v > R0.dow[g].v + .004 && R1.dow[g].d === e.date) rec = ['t', 'New best ' + DOWN[g] + ': ' + money(R1.dow[g].v) + ' 🎉']; }
     const cont = rec && rec[0] !== 't' ? () => celebrate(rec[0], rec[1]) : null;
-    if (c && !S.stuffOff && c.inHand >= 1) setTimeout(() => showStuff(e, cont), 900); else if (cont) setTimeout(cont, 900);
+    if (c && !S.stuffOff && isPro() && c.inHand >= 1) setTimeout(() => showStuff(e, cont), 900); else if (cont) setTimeout(cont, 900);
     toast(rec && rec[0] === 't' ? rec[1] : c ? 'Saved · ' + money(c.total) + ' earned' : 'Saved', () => { S.log = S.log.filter(x => x.id !== e.id); });
     return;
   }
