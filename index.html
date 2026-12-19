@@ -308,7 +308,7 @@ function blank() { const s = sample(); return {...s, sample:false, jobs:[], log:
 
 /* ---------- Pro ----------
    PRO_GATE false = everything free (testing). Set true for the Google Play release. */
-const PRO_GATE = false, TRIAL_DAYS = 7, SUPPORT_EMAIL = '', PLAY_URL = '', TEST_CODE = 'CASHOUT-TEST';
+const PRO_GATE = false, TRIAL_DAYS = 7, SUPPORT_EMAIL = 'cashoutapp.help@gmail.com', PLAY_URL = '', TEST_CODE = 'CASHOUT-TEST';
 const gateOn = () => PRO_GATE || S.proGate === true;
 const trialLeft = () => S.trialStart ? Math.max(0, TRIAL_DAYS - Math.floor((today() - parse(S.trialStart)) / DAY)) : TRIAL_DAYS;
 const isPro = () => !gateOn() || S.sample || S.pro === true || trialLeft() > 0;
