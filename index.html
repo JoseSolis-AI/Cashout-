@@ -107,7 +107,8 @@ section.view{display:none}section.view.on{display:block}
 <section class="view" id="v-stats">
 <h1 class="pagehd">Insights</h1>
 <div class="sec"><div class="mnav"><button id="mPrev" aria-label="Previous month">‹</button><h2 id="mTitle"></h2><button id="mNext" aria-label="Next month">›</button></div><div id="recap"></div><h3 style="font-size:16px;margin:20px 0 8px">Calendar</h3><div class="cal" id="ecal"></div><div id="calDay"></div></div>
-<div class="sec"><h2>Totals</h2><div id="totals"></div><p class="small">Year totals are handy at tax time. Not tax advice.</p></div>
+<div class="sec"><h2>Records <small id="streak"></small></h2><div id="records"></div></div>
+<div class="sec"><h2>Totals</h2><div id="totals"></div><p class="small">Year totals are handy at tax time. The export opens in Excel or Google Sheets. Not tax advice.</p><div id="exports"></div></div>
 <div class="sec"><h2>By shift</h2><div class="hbars" id="byShift"></div><p class="small">Average take-home per shift.</p></div>
 <div class="sec"><h2>Best days</h2><div class="hbars" id="byDay"></div></div>
 <div class="sec"><h2>By job and role</h2><div class="hbars" id="byJob"></div><p class="small">Average per hour.</p></div>
@@ -165,7 +166,7 @@ details.row{padding:0}details.row > summary{cursor:pointer;list-style:none;displ
 @keyframes coinDrop{0%{transform:translateY(-26px);opacity:0}25%{opacity:1}100%{transform:translateY(70px);opacity:0}}
 .pop{position:fixed;left:50%;top:38%;font-size:46px;font-weight:800;color:var(--grn);z-index:40;pointer-events:none;animation:pop 1.15s ease-out forwards;text-shadow:0 4px 30px rgba(0,210,106,.45)}
 @keyframes pop{0%{opacity:0;transform:translate(-50%,-30%) scale(.6)}20%{opacity:1;transform:translate(-50%,-50%) scale(1.12)}65%{opacity:1;transform:translate(-50%,-55%) scale(1)}100%{opacity:0;transform:translate(-50%,-95%) scale(1)}}
-.nt{color:var(--mute);font-weight:400}
+.nt{color:var(--mute);font-weight:400}.stats4 small.nt{display:block;font-size:12px;margin-top:2px}
 </style>
 <section class="view set" id="v-set">
 <h1 class="pagehd">Settings</h1>
@@ -442,6 +443,26 @@ function model() {
 
 /* ---------- render ---------- */
 const fmtD = d => d.toLocaleDateString(undefined, {month:'short', day:'numeric'});
+const DOWN = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+function records(list) {
+  const day = {}; list.forEach(e => { day[e.date] = (day[e.date] || 0) + calc(e).total; });
+  const wk = {}, mo = {}, dow = {};
+  Object.entries(day).forEach(([d, v]) => { const dt = parse(d), w = iso(addDays(dt, -((dt.getDay() + 6) % 7))); wk[w] = (wk[w] || 0) + v; mo[d.slice(0, 7)] = (mo[d.slice(0, 7)] || 0) + v; const g = dt.getDay(); if (!dow[g] || v > dow[g].v) dow[g] = {v, d}; });
+  const top = o => Object.entries(o).reduce((b, [k, v]) => !b || v > b.v ? {k, v} : b, null);
+  return {days: Object.keys(day).length, day: top(day), week: top(wk), month: top(mo), dow, wk};
+}
+function streak(r) { let t = today(), w = addDays(t, -((t.getDay() + 6) % 7)), n = 0; if (!r.wk[iso(w)]) w = addDays(w, -7); while (r.wk[iso(w)]) { n++; w = addDays(w, -7); } return n; }
+function exportYear(y) {
+  const rows = S.log.filter(e => e.kind === 'shift' && e.date.startsWith(y)).sort((a, b) => a.date < b.date ? -1 : 1);
+  const q = v => '"' + String(v ?? '').replace(/"/g, '""') + '"', n = v => (Math.round((+v || 0) * 100) / 100).toFixed(2);
+  const head = ['Date', 'Shift', 'Job', 'Hours', 'Cash tips', 'Card tips', 'Tip-outs received', 'Tip-outs paid', 'Hourly pay', 'Total', 'Sales', 'Guests', 'Note'];
+  const tot = {h:0, c:0, k:0, i:0, o:0, w:0, t:0};
+  const lines = rows.map(e => { const c = calc(e); tot.h += +e.hours || 0; tot.c += +e.cash || 0; tot.k += +e.card || 0; tot.i += +e.tipIn || 0; tot.o += c.tipOut; tot.w += c.wage; tot.t += c.total;
+    return [e.date, q(e.shift), q(e.jobName || job(e.job).name), n(e.hours), n(e.cash), n(e.card), n(e.tipIn), n(c.tipOut), n(c.wage), n(c.total), e.sales ? n(e.sales) : '', e.covers || '', q(e.note)].join(','); });
+  const csv = [head.join(',')].concat(lines, ['', ['TOTAL', '', '', n(tot.h), n(tot.c), n(tot.k), n(tot.i), n(tot.o), n(tot.w), n(tot.t), '', '', ''].join(','), '', q('From Cashout. A record of your tips, not tax advice. Check numbers against your pay stubs and W-2.')]).join('\n');
+  try { const blob = new Blob([csv], {type:'text/csv'}), a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'cashout-tips-' + y + '.csv'; document.body.appendChild(a); a.click(); a.remove(); toast(y + ' tips saved to your Downloads'); }
+  catch (err) { toast('Couldn\'t save the file on this phone.'); }
+}
 let prevJar = null;
 function render() {
   const m = model();
@@ -549,6 +570,7 @@ function renderRecap() {
 }
 $('seeAll').onclick = () => { document.querySelector('nav [data-v=stats]').click(); setTimeout(() => $('hist').scrollIntoView({block:'start'}), 50); };
 let CALSEL = null;
+document.addEventListener('click', e => { const b = e.target.closest('[data-exp]'); if (b) exportYear(b.dataset.exp); });
 document.addEventListener('click', e => { const b = e.target.closest('[data-cal]'); if (b) { CALSEL = CALSEL === b.dataset.cal ? null : b.dataset.cal; renderRecap(); } });
 $('mPrev').onclick = () => { RM = new Date(RM.getFullYear(), RM.getMonth() - 1, 1); renderRecap(); };
 $('mNext').onclick = () => { RM = new Date(RM.getFullYear(), RM.getMonth() + 1, 1); renderRecap(); };
@@ -566,6 +588,12 @@ function renderStats(m) {
     const line = (l, r) => `<div class="row"><span>${l}<small>${r.n} shift${r.n === 1 ? '' : 's'} · ${Math.round(r.h)} hours${r.h ? ' · ' + money2(r.t / r.h) + '/hr' : ''}</small></span><b>${money(r.t)}</b></div>`;
     const tw = sumR(iso(mon), iso(t)), lw = sumR(iso(addDays(mon, -7)), iso(addDays(mon, -1))), y = t.getFullYear(), ty = sumR(y + '-01-01', iso(t)), ly = sumR((y - 1) + '-01-01', (y - 1) + '-12-31');
     const yb = (l, r) => `<h3>${l}</h3><div class="stats4"><div><span>Earned</span><b>${money(r.t)}</b></div><div><span>Shifts</span><b>${r.n}</b></div><div><span>Cash tips</span><b>${money(r.c)}</b></div><div><span>Card tips</span><b>${money(r.k)}</b></div><div><span>Tip-outs paid</span><b>${money(r.o)}</b></div><div><span>Hours</span><b>${Math.round(r.h)}</b></div></div>`;
+    const R = records(m.shifts), st = streak(R);
+    $('streak').textContent = st > 1 ? '🔥 ' + st + ' weeks in a row' : '';
+    const best = Object.entries(R.dow).sort((a, b) => b[1].v - a[1].v)[0];
+    $('records').innerHTML = R.days ? `<div class="stats4"><div><span>Best day</span><b>${money(R.day.v)}</b><small class="nt">${fmtD(parse(R.day.k))}</small></div><div><span>Best week</span><b>${money(R.week.v)}</b><small class="nt">week of ${fmtD(parse(R.week.k))}</small></div><div><span>Best month</span><b>${money(R.month.v)}</b><small class="nt">${new Date(R.month.k + '-02').toLocaleDateString(undefined, {month:'long', year:'numeric'})}</small></div><div><span>Best ${DOWN[best[0]]}</span><b>${money(best[1].v)}</b><small class="nt">${fmtD(parse(best[1].d))}</small></div></div>` : '<p class="empty">Log shifts to start setting records.</p>';
+    const yrs = [...new Set(m.shifts.map(e => e.date.slice(0, 4)))].sort().reverse().slice(0, 2);
+    $('exports').innerHTML = yrs.map(yy => `<button class="ghost" data-exp="${yy}">Export ${yy} tips for taxes</button>`).join('');
     $('totals').innerHTML = `<div class="tots">${line('This week', tw)}${line('Last week', lw)}${yb(y + ' so far', ty)}${ly.n ? yb(String(y - 1), ly) : ''}</div>`; }
   const desc = e => { const d = fmtD(parse(e.date)); return e.kind === 'shift' ? [`${d} · ${esc(e.shift)}`, money(calc(e).total)] : e.kind === 'pay' ? [`${d} · Paycheck`, money(e.amount)] : e.kind === 'have' ? [`${d} · ${e.fix ? 'Cash correction' : 'Money I already had'}`, money(e.amount)] : e.kind === 'save' ? [`${d} · To goal`, money(e.amount)] : e.kind === 'stash' ? [`${d} · To ${(e.bucket === 'tax' ? 'tax set-aside' : e.bucket === 'jar' ? 'Tip Jar' : 'buffer')}`, money(e.amount)] : [`${d} · ${esc(e.cat)}`, '-' + money(e.amount)]; };
   const rec = S.log.filter(e => e.kind !== 'billpaid' && !e.fix).slice().sort((a, b) => a.date < b.date ? 1 : a.date > b.date ? -1 : 0).slice(0, 3);
@@ -884,12 +912,19 @@ function next() {
     if (e.kind === 'shift' && !(orig && orig.job === e.job && orig.rate != null)) { const j = job(e.job); e.rate = j.rate; e.rules = (j.tips || []).map(r => ({...r})); e.jobName = j.name; }
     delete e.dbl; delete e.part;
     if (orig) { const i = S.log.findIndex(x => x.id === orig.id); S.log[i] = e; S.sample = false; save(); closeLog(); render(); toast('Updated', () => { const j = S.log.findIndex(x => x.id === e.id); S.log[j] = orig; }); return; }
+    const R0 = e.kind === 'shift' ? records(S.log.filter(x => x.kind === 'shift')) : null;
     S.log.push(e); S.sample = false; save(); closeLog(); render();
     const c = e.kind === 'shift' ? calc(e) : null;
     if (e.kind === 'shift' || e.kind === 'pay' || (e.kind === 'have' && !e.fix)) { sfx('cash'); popMoney('+' + money(c ? c.total : +e.amount)); }
     else if (e.kind === 'stash' || e.kind === 'save') { sfx('coin'); popMoney('+' + money(+e.amount)); }
     if (D.part === 'AM') { const dt = D.date; openLog(); D.kind = 'shift'; D.date = dt; D.shift = 'Double'; D.part = 'PM'; D.job = undefined; steps = FLOW.start.concat(FLOW.shift); si = visible().findIndex(x => typeof x.q === 'function'); draw(); toast('First shift saved · ' + money(c.total) + '. Now your second shift.'); return; }
-    toast(c ? 'Saved · ' + money(c.total) + ' earned' : 'Saved', () => { S.log = S.log.filter(x => x.id !== e.id); });
+    let rec = null;
+    if (R0 && R0.days >= 5) { const R1 = records(S.log.filter(x => x.kind === 'shift')), dt = parse(e.date), g = dt.getDay(), wk = iso(addDays(dt, -((dt.getDay() + 6) % 7)));
+      if (R1.day.v > R0.day.v + .004 && R1.day.k === e.date) rec = ['New record: best day ever', money(R1.day.v) + ' in one day. Your old best was ' + money(R0.day.v) + '.'];
+      else if (R1.week.v > R0.week.v + .004 && R1.week.k === wk) rec = ['New record: best week ever', money(R1.week.v) + ' this week. Your old best was ' + money(R0.week.v) + '.'];
+      else if (R0.dow[g] && R1.dow[g].v > R0.dow[g].v + .004 && R1.dow[g].d === e.date) rec = ['t', 'New best ' + DOWN[g] + ': ' + money(R1.dow[g].v) + ' 🎉']; }
+    if (rec && rec[0] !== 't') setTimeout(() => celebrate(rec[0], rec[1]), 900);
+    toast(rec && rec[0] === 't' ? rec[1] : c ? 'Saved · ' + money(c.total) + ' earned' : 'Saved', () => { S.log = S.log.filter(x => x.id !== e.id); });
     return;
   }
   if (si < vs.length - 1) { si++; draw(); }
