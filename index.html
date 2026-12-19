@@ -166,7 +166,7 @@ details.row{padding:0}details.row > summary{cursor:pointer;list-style:none;displ
 @keyframes coinDrop{0%{transform:translateY(-26px);opacity:0}25%{opacity:1}100%{transform:translateY(70px);opacity:0}}
 .pop{position:fixed;left:50%;top:38%;font-size:46px;font-weight:800;color:var(--grn);z-index:40;pointer-events:none;animation:pop 1.15s ease-out forwards;text-shadow:0 4px 30px rgba(0,210,106,.45)}
 @keyframes pop{0%{opacity:0;transform:translate(-50%,-30%) scale(.6)}20%{opacity:1;transform:translate(-50%,-50%) scale(1.12)}65%{opacity:1;transform:translate(-50%,-55%) scale(1)}100%{opacity:0;transform:translate(-50%,-95%) scale(1)}}
-.nt{color:var(--mute);font-weight:400}.stats4 small.nt{display:block;font-size:12px;margin-top:2px}
+.nt{color:var(--mute);font-weight:400}.ntt{background:var(--card);border-radius:16px;padding:14px;margin-top:10px}.ntt .l{display:flex;justify-content:space-between;align-items:baseline;gap:8px}.ntt .l b{font-size:22px}.ntt .bar{margin:10px 0 6px}.nttd summary{color:var(--grn);font-size:14px;margin-top:8px;cursor:pointer;list-style:none}.nttd summary::-webkit-details-marker{display:none}.stats4 small.nt{display:block;font-size:12px;margin-top:2px}
 </style>
 <section class="view set" id="v-set">
 <h1 class="pagehd">Settings</h1>
@@ -443,6 +443,7 @@ function model() {
 
 /* ---------- render ---------- */
 const fmtD = d => d.toLocaleDateString(undefined, {month:'short', day:'numeric'});
+const qualTips = e => { const c = calc(e); return Math.max(0, (+e.cash || 0) + (+e.card || 0) + (+e.tipIn || 0) - c.tipOut - (+e.autoGrat || 0)); };
 const DOWN = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
 function records(list) {
   const day = {}; list.forEach(e => { day[e.date] = (day[e.date] || 0) + calc(e).total; });
@@ -455,11 +456,11 @@ function streak(r) { let t = today(), w = addDays(t, -((t.getDay() + 6) % 7)), n
 function exportYear(y) {
   const rows = S.log.filter(e => e.kind === 'shift' && e.date.startsWith(y)).sort((a, b) => a.date < b.date ? -1 : 1);
   const q = v => '"' + String(v ?? '').replace(/"/g, '""') + '"', n = v => (Math.round((+v || 0) * 100) / 100).toFixed(2);
-  const head = ['Date', 'Shift', 'Job', 'Hours', 'Cash tips', 'Card tips', 'Tip-outs received', 'Tip-outs paid', 'Hourly pay', 'Total', 'Sales', 'Guests', 'Note'];
-  const tot = {h:0, c:0, k:0, i:0, o:0, w:0, t:0};
-  const lines = rows.map(e => { const c = calc(e); tot.h += +e.hours || 0; tot.c += +e.cash || 0; tot.k += +e.card || 0; tot.i += +e.tipIn || 0; tot.o += c.tipOut; tot.w += c.wage; tot.t += c.total;
-    return [e.date, q(e.shift), q(e.jobName || job(e.job).name), n(e.hours), n(e.cash), n(e.card), n(e.tipIn), n(c.tipOut), n(c.wage), n(c.total), e.sales ? n(e.sales) : '', e.covers || '', q(e.note)].join(','); });
-  const csv = [head.join(',')].concat(lines, ['', ['TOTAL', '', '', n(tot.h), n(tot.c), n(tot.k), n(tot.i), n(tot.o), n(tot.w), n(tot.t), '', '', ''].join(','), '', q('From Cashout. A record of your tips, not tax advice. Check numbers against your pay stubs and W-2.')]).join('\n');
+  const head = ['Date', 'Shift', 'Job', 'Hours', 'Cash tips', 'Card tips', 'Tip-outs received', 'Tip-outs paid', 'Auto-gratuity', 'Qualified tips (estimate)', 'Hourly pay', 'Total', 'Sales', 'Guests', 'Note'];
+  const tot = {h:0, c:0, k:0, i:0, o:0, a:0, q:0, w:0, t:0};
+  const lines = rows.map(e => { const c = calc(e); tot.h += +e.hours || 0; tot.c += +e.cash || 0; tot.k += +e.card || 0; tot.i += +e.tipIn || 0; tot.o += c.tipOut; tot.a += +e.autoGrat || 0; tot.q += qualTips(e); tot.w += c.wage; tot.t += c.total;
+    return [e.date, q(e.shift), q(e.jobName || job(e.job).name), n(e.hours), n(e.cash), n(e.card), n(e.tipIn), n(c.tipOut), n(e.autoGrat), n(qualTips(e)), n(c.wage), n(c.total), e.sales ? n(e.sales) : '', e.covers || '', q(e.note)].join(','); });
+  const csv = [head.join(',')].concat(lines, ['', ['TOTAL', '', '', n(tot.h), n(tot.c), n(tot.k), n(tot.i), n(tot.o), n(tot.a), n(tot.q), n(tot.w), n(tot.t), '', '', ''].join(','), '', q('From Cashout. A daily tip log, not tax advice. Qualified tips = cash + card + tip-outs received - tip-outs paid - auto-gratuity. No Tax on Tips deduction is up to $25,000 for 2025-2028. Check against your W-2 (box 7, and box 12 code TP starting 2026).')]).join('\n');
   try { const blob = new Blob([csv], {type:'text/csv'}), a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'cashout-tips-' + y + '.csv'; document.body.appendChild(a); a.click(); a.remove(); toast(y + ' tips saved to your Downloads'); }
   catch (err) { toast('Couldn\'t save the file on this phone.'); }
 }
@@ -594,7 +595,9 @@ function renderStats(m) {
     $('records').innerHTML = R.days ? `<div class="stats4"><div><span>Best day</span><b>${money(R.day.v)}</b><small class="nt">${fmtD(parse(R.day.k))}</small></div><div><span>Best week</span><b>${money(R.week.v)}</b><small class="nt">week of ${fmtD(parse(R.week.k))}</small></div><div><span>Best month</span><b>${money(R.month.v)}</b><small class="nt">${new Date(R.month.k + '-02').toLocaleDateString(undefined, {month:'long', year:'numeric'})}</small></div><div><span>Best ${DOWN[best[0]]}</span><b>${money(best[1].v)}</b><small class="nt">${fmtD(parse(best[1].d))}</small></div></div>` : '<p class="empty">Log shifts to start setting records.</p>';
     const yrs = [...new Set(m.shifts.map(e => e.date.slice(0, 4)))].sort().reverse().slice(0, 2);
     $('exports').innerHTML = yrs.map(yy => `<button class="ghost" data-exp="${yy}">Export ${yy} tips for taxes</button>`).join('');
-    $('totals').innerHTML = `<div class="tots">${line('This week', tw)}${line('Last week', lw)}${yb(y + ' so far', ty)}${ly.n ? yb(String(y - 1), ly) : ''}</div>`; }
+    const qy = m.shifts.filter(e => e.date.startsWith(String(y))).reduce((a, e) => a + qualTips(e), 0), ag = m.shifts.filter(e => e.date.startsWith(String(y))).reduce((a, e) => a + (+e.autoGrat || 0), 0);
+    const ntt = y >= 2025 && y <= 2028 && ty.n ? `<h3>No Tax on Tips · ${y}</h3><div class="ntt"><div class="l"><span>Qualified tips so far (estimate)</span><b>${money(qy)}</b></div><div class="bar"><i style="width:${Math.min(100, qy / 25000 * 100)}%"></i></div><div class="l small"><span>Up to ${money(Math.min(qy, 25000))} could be deducted</span><span>limit $25,000</span></div><details class="nttd"><summary>How this works ›</summary><p class="small">Your cash and card tips plus tip-outs you got, minus tip-outs you paid${ag ? ' and ' + money(ag) + ' in auto-gratuity' : ''}. Automatic large-party charges don't count. Your tips need to be reported to your job (or on Form 4137). The full deduction is for income under $150,000 ($300,000 married filing jointly). It's for federal income tax only. Social Security, Medicare and state taxes still apply. Starting with 2026, check box 12 code TP on your W-2. Not tax advice.</p></details></div>` : '';
+    $('totals').innerHTML = `<div class="tots">${line('This week', tw)}${line('Last week', lw)}${yb(y + ' so far', ty)}${ntt}${ly.n ? yb(String(y - 1), ly) : ''}</div>`; }
   const desc = e => { const d = fmtD(parse(e.date)); return e.kind === 'shift' ? [`${d} · ${esc(e.shift)}`, money(calc(e).total)] : e.kind === 'pay' ? [`${d} · Paycheck`, money(e.amount)] : e.kind === 'have' ? [`${d} · ${e.fix ? 'Cash correction' : 'Money I already had'}`, money(e.amount)] : e.kind === 'save' ? [`${d} · To goal`, money(e.amount)] : e.kind === 'stash' ? [`${d} · To ${(e.bucket === 'tax' ? 'tax set-aside' : e.bucket === 'jar' ? 'Tip Jar' : 'buffer')}`, money(e.amount)] : [`${d} · ${esc(e.cat)}`, '-' + money(e.amount)]; };
   const rec = S.log.filter(e => e.kind !== 'billpaid' && !e.fix).slice().sort((a, b) => a.date < b.date ? 1 : a.date > b.date ? -1 : 0).slice(0, 3);
   $('recentWrap').style.display = rec.length && !S.sample ? '' : 'none';
@@ -886,9 +889,9 @@ function reviewHTML() {
   const dest = (k === 'shift' || k === 'pay') ? `<label class="dlab">Put this money toward</label><div class="seg" id="destSeg">${[['split','Split like normal'],['bills','All to bills'],['spend','All to spending'],['savings','All to savings'],['buffer','All to buffer']].map(([v, l]) => `<button data-dest="${v}" class="${(D.dest || 'split') === v ? 'on' : ''}">${l}</button>`).join('')}</div>` : '';
   if (k === 'jar') { const dn = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday']; rows = D.act === 'off' ? [['Tip Jar', 'Turning off'], ['Spending money', 'Goes back to your bill-month split']] : [['Weekly pay', money(+D.weekly || 0)], ['Payday', 'Every ' + dn[+D.day]]].concat(S.jar && S.jar.on ? [] : [['Starts with', money(Math.max(0, model().spendLeft)) + ' (your spending money now)']]);
     return `<div class="review">${rows.map(([a, b]) => `<div class="kv"><span>${a}</span><b>${esc(b)}</b></div>`).join('')}</div>`; }
-  return dest + `<div class="review" style="margin-top:${dest ? 18 : 0}px"><div class="kv"><span>Date</span><input type="date" id="dIn" aria-label="Date" value="${D.date}"></div>${rows.map(([a, b]) => `<div class="kv"><span>${a}</span><b>${esc(b)}</b></div>`).join('')}${k === 'shift' ? `<div class="kv"><span>Note</span><input id="nIn" aria-label="Note" maxlength="80" placeholder="Optional" value="${esc(D.note || '')}"></div>` : ''}</div>`;
+  return dest + `<div class="review" style="margin-top:${dest ? 18 : 0}px"><div class="kv"><span>Date</span><input type="date" id="dIn" aria-label="Date" value="${D.date}"></div>${rows.map(([a, b]) => `<div class="kv"><span>${a}</span><b>${esc(b)}</b></div>`).join('')}${k === 'shift' && (+D.cash || +D.card) ? `<div class="kv"><span>Auto-gratuity<small class="nt" style="display:block;font-size:12px">Large-party charge in your tips</small></span><input id="agIn" aria-label="Auto-gratuity" inputmode="decimal" placeholder="$0" value="${+D.autoGrat ? D.autoGrat : ''}" style="max-width:110px;text-align:right"></div>` : ''}${k === 'shift' ? `<div class="kv"><span>Note</span><input id="nIn" aria-label="Note" maxlength="80" placeholder="Optional" value="${esc(D.note || '')}"></div>` : ''}</div>`;
 }
-function grab() { const tx = $('tIn'); if (tx) D[tx.dataset.k] = tx.value.trim(); const m = $('mIn'); if (m) D[m.dataset.k] = m.value.replace(/[^0-9.]/g, ''); const d = $('dIn'); if (d && d.value) D.date = d.value; const nt = $('nIn'); if (nt) D.note = nt.value.trim(); }
+function grab() { const tx = $('tIn'); if (tx) D[tx.dataset.k] = tx.value.trim(); const m = $('mIn'); if (m) D[m.dataset.k] = m.value.replace(/[^0-9.]/g, ''); const d = $('dIn'); if (d && d.value) D.date = d.value; const nt = $('nIn'); if (nt) D.note = nt.value.trim(); const ag = $('agIn'); if (ag) D.autoGrat = ag.value.replace(/[^0-9.]/g, ''); }
 function next() {
   grab();
   const vs = visible(), s = vs[si];
@@ -908,7 +911,7 @@ function next() {
     if (e.kind === 'jarOut') e.to = 'spend';
     if ((e.kind === 'buffer' || e.kind === 'taxout') && e.dir === 'in') { e.bucket = e.kind === 'buffer' ? 'buffer' : 'tax'; e.kind = 'stash'; }
     else if (FROM[e.kind]) { e.cat = FROM[e.kind]; e.kind = 'spend'; }
-    ['cash','card','sales','alc','oth','tipIn','hours','amount','gross','covers'].forEach(k => { if (k in e) e[k] = +e[k] || 0; });
+    ['cash','card','sales','alc','oth','tipIn','hours','amount','gross','covers','autoGrat'].forEach(k => { if (k in e) e[k] = +e[k] || 0; });
     if (e.kind === 'shift' && !(orig && orig.job === e.job && orig.rate != null)) { const j = job(e.job); e.rate = j.rate; e.rules = (j.tips || []).map(r => ({...r})); e.jobName = j.name; }
     delete e.dbl; delete e.part;
     if (orig) { const i = S.log.findIndex(x => x.id === orig.id); S.log[i] = e; S.sample = false; save(); closeLog(); render(); toast('Updated', () => { const j = S.log.findIndex(x => x.id === e.id); S.log[j] = orig; }); return; }
