@@ -514,7 +514,7 @@ $('recapBanner').onclick = () => { const t = today(), lm = new Date(t.getFullYea
 function renderStats(m) {
   const avg = (f, byDay) => { const g = {}, seen = {}; m.shifts.forEach(e => { const k = f(e), c = calc(e); g[k] = g[k] || {t:0, n:0, h:0}; g[k].t += c.total; g[k].h += +e.hours || 0; const dk = k + e.date; if (!(byDay && e.shift === 'Double' && seen[dk])) g[k].n++; seen[dk] = 1; }); return g; };
   const bs = avg(e => e.shift, true);
-  hbars($('byShift'), ['Lunch', 'Dinner', 'Double', 'Brunch', 'Late night', 'Other'].filter(k => bs[k] || ['Lunch', 'Dinner', 'Double'].includes(k)).map(k => [k, bs[k] ? bs[k].t / bs[k].n : 0, bs[k]?.n]), moneyR);
+  hbars($('byShift'), ['Breakfast', 'Lunch', 'Dinner', 'Double', 'Brunch', 'Late night', 'Other'].filter(k => bs[k] || ['Lunch', 'Dinner', 'Double'].includes(k)).map(k => [k, bs[k] ? bs[k].t / bs[k].n : 0, bs[k]?.n]), moneyR);
   const bd = avg(e => days[parse(e.date).getDay()]);
   hbars($('byDay'), ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'].map(k => [k, bd[k] ? bd[k].t / bd[k].n : 0, bd[k]?.n]), moneyR);
   const bj = avg(e => e.job);
@@ -720,7 +720,7 @@ const lastShift = () => { const l = S.log.filter(e => e.kind === 'shift' && S.jo
 const FLOW = {
   start: [{q:'What are you logging?', auto:true, html:() => (lastShift() ? `<div class="chips" style="margin-bottom:10px"><button data-k="kind" data-val="repeat" class="rep"><b>Same as last shift</b><small>${esc(lastShift().shift)} · ${esc(job(lastShift().job).name)}</small></button></div>` : '') + chips('kind', [['shift','A shift'],['pay','A paycheck'],['spend','Spending'],['have','Money I already have'],['save','Money toward a goal'],['fromsav','Money from savings']])}],
   shift: [
-    {q:'Which shift?', auto:true, html:() => chips('shift', [['Lunch','Lunch'],['Dinner','Dinner'],['Double','Double'],['Brunch','Brunch'],['Late night','Late night'],['Other','Other']])},
+    {q:'Which shift?', auto:true, html:() => chips('shift', [['Breakfast','Breakfast'],['Lunch','Lunch'],['Dinner','Dinner'],['Double','Double'],['Brunch','Brunch'],['Late night','Late night'],['Other','Other']])},
     {q:'Same role both shifts?', auto:true, skipIf:() => D.part === 'PM' || !(D.shift === 'Double' || D.part === 'AM') || S.jobs.length < 2, html:() => chips('dbl', [['same','Yes, same role'],['diff','No, different roles']])},
     {q:() => D.part === 'AM' ? 'First shift: where and what role?' : D.part === 'PM' ? 'Second shift: where and what role?' : 'Where and what role?', auto:true, skipIf:() => S.jobs.length === 1, html:() => S.jobs.length ? chips('job', S.jobs.map(j => [j.id, j.name])) : '<p class="hint">First, add where you work.</p><button class="pill wide" id="addJobNow">Add a job</button>'},
     {q:'Cash tips tonight?', html:() => moneyQ('cash')},
