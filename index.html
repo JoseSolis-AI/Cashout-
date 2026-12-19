@@ -87,6 +87,7 @@ section.view{display:none}section.view.on{display:block}
 <div class="sec" id="recentWrap"><h2>Recent <small><button class="linkb" id="seeAll">See all</button></small></h2><div id="recent"></div><p class="small">Tap one to edit it.</p></div>
 <div class="sec"><h2>Bills <small id="billSum"></small></h2><div id="ahead"></div><div id="bills"></div></div>
 <div class="sec"><h2>Savings <small id="pot"></small></h2><div id="goals"></div></div>
+<div class="sec" id="jarSec"><h2>Tip Jar <small id="jarSub"></small></h2><div class="jarCard"><div class="jarWrap" id="jarWrap"><svg viewBox="0 0 100 130" aria-hidden="true"><defs><clipPath id="jc"><path d="M24 36 h52 c8 5 13 13 13 23 v52 c0 8 -6 14 -14 14 h-50 c-8 0 -14 -6 -14 -14 v-52 c0 -10 5 -18 13 -23 z"/></clipPath><pattern id="jp" width="16" height="12" patternUnits="userSpaceOnUse"><rect width="16" height="12" fill="#00b85c"/><circle cx="4" cy="4" r="3.4" fill="#ffd34d"/><circle cx="12" cy="10" r="3.4" fill="#f2b705"/></pattern></defs><g clip-path="url(#jc)"><rect class="jarFill" id="jarFill" x="0" y="36" width="100" height="90" fill="url(#jp)" style="transform:translateY(90px)"/></g><path d="M24 36 h52 c8 5 13 13 13 23 v52 c0 8 -6 14 -14 14 h-50 c-8 0 -14 -6 -14 -14 v-52 c0 -10 5 -18 13 -23 z" fill="rgba(255,255,255,.04)" stroke="#4a4e55" stroke-width="3"/><path d="M20 46 c-3 10 -3 40 0 62" stroke="rgba(255,255,255,.18)" stroke-width="3" fill="none" stroke-linecap="round"/><rect x="20" y="22" width="60" height="14" rx="5" fill="#2c2f34"/><rect x="38" y="27" width="24" height="4" rx="2" fill="#000"/></svg></div><div class="jarInfo"><b id="jarAmt">$0</b><span id="jarLine"></span><div class="jarBtns"><button class="pill" data-bk="jarIn">Put in</button><button class="ghost" data-bk="jarOut">Take out</button></div></div></div><button class="linkb jarSet" data-bk="jar">Change weekly pay</button></div>
 <div class="sec"><h2>Other money</h2><div id="buckets"></div></div>
 </section>
 
@@ -101,7 +102,7 @@ section.view{display:none}section.view.on{display:block}
 <section class="view" id="v-stats">
 <h1 class="pagehd">Insights</h1>
 <div class="sec"><div class="mnav"><button id="mPrev" aria-label="Previous month">‹</button><h2 id="mTitle"></h2><button id="mNext" aria-label="Next month">›</button></div><div id="recap"></div></div>
-<div class="sec"><h2>Lunch vs dinner</h2><div class="hbars" id="byShift"></div><p class="small">Average take-home per shift.</p></div>
+<div class="sec"><h2>By shift</h2><div class="hbars" id="byShift"></div><p class="small">Average take-home per shift.</p></div>
 <div class="sec"><h2>Best days</h2><div class="hbars" id="byDay"></div></div>
 <div class="sec"><h2>By job and role</h2><div class="hbars" id="byJob"></div><p class="small">Average per hour.</p></div>
 <div class="sec"><h2>History</h2><div class="hist" id="hist"></div></div>
@@ -148,6 +149,17 @@ details.row{padding:0}details.row > summary{cursor:pointer;list-style:none;displ
 .paid.done{background:none;color:var(--grn)}
 .brrow{display:flex;align-items:center;gap:6px}.brrow .brow{flex:1}.mv{display:flex;gap:4px}.mv button{width:38px;height:38px;border:0;border-radius:12px;background:var(--card);color:var(--mute);font-size:16px}
 .ghost{width:100%;height:46px;border-radius:23px;border:1px solid #33363b;background:none;margin-top:10px}
+.jarCard{display:flex;gap:18px;align-items:center;background:var(--card);border-radius:20px;padding:16px}
+.jarWrap{position:relative;width:96px;height:124px;flex:none}.jarWrap svg{width:100%;height:100%;display:block}
+.jarFill{transition:transform 1s cubic-bezier(.2,.8,.2,1)}
+.jarInfo{flex:1;min-width:0}.jarInfo b{display:block;font-size:30px;font-weight:700;letter-spacing:-.5px}.jarInfo span{display:block;color:var(--mute);font-size:14px;margin:2px 0 12px}
+.jarBtns{display:flex;gap:8px}.jarBtns .pill,.jarBtns .ghost{flex:1;height:40px;margin:0;padding:0;font-size:15px}
+.jarSet{margin-top:10px;font-size:14px}
+.coin{position:absolute;left:50%;top:4px;width:16px;height:16px;margin-left:-8px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#fff0a8,#e8b100);box-shadow:inset 0 0 0 2px #b88a00;animation:coinDrop .75s ease-in forwards;pointer-events:none}
+@keyframes coinDrop{0%{transform:translateY(-26px);opacity:0}25%{opacity:1}100%{transform:translateY(70px);opacity:0}}
+.pop{position:fixed;left:50%;top:38%;font-size:46px;font-weight:800;color:var(--grn);z-index:40;pointer-events:none;animation:pop 1.15s ease-out forwards;text-shadow:0 4px 30px rgba(0,210,106,.45)}
+@keyframes pop{0%{opacity:0;transform:translate(-50%,-30%) scale(.6)}20%{opacity:1;transform:translate(-50%,-50%) scale(1.12)}65%{opacity:1;transform:translate(-50%,-55%) scale(1)}100%{opacity:0;transform:translate(-50%,-95%) scale(1)}}
+.nt{color:var(--mute);font-weight:400}
 </style>
 <section class="view set" id="v-set">
 <h1 class="pagehd">Settings</h1>
@@ -168,6 +180,7 @@ details.row{padding:0}details.row > summary{cursor:pointer;list-style:none;displ
 <p class="small">The day your money month starts over. Use the day after rent is due.</p>
 <h3 style="font-size:17px;margin-top:22px">Your split</h3><p class="small">When you log money and pick "Split like normal," this is where it goes.</p><p id="splitEx" style="font-size:15px;margin:8px 0 14px"></p><label>Quick pick</label><div class="seg" id="presetSeg"></div><label>Or set your own (must add to 100%)</label><div class="grid2" id="sSplit"></div><p class="small" id="splitTot"></p>
 </details>
+<div class="sec"><h2>Sounds</h2><p class="small">A little cha-ching when you save money.</p><div class="seg" id="sndSeg"></div></div>
 <div class="sec"><h2>Backup</h2><p class="small" id="bkLast"></p><p class="small">Your data stays on this phone. Save a backup file now and then, and keep it somewhere safe like Google Drive.</p><button class="pill wide" id="bkFile">Save backup file</button><button class="ghost" id="bkCopy">Copy backup code instead</button><label for="bkPick">Restore from a backup file</label><input type="file" id="bkPick" accept=".json,application/json"><label for="bkIn">Restore: paste a backup code here</label><textarea id="bkIn" placeholder="Paste backup code"></textarea><button class="ghost" id="bkRestore">Restore from backup</button></div>
 <div class="sec"><button class="ghost" id="fresh">Start fresh (clear sample data)</button><button class="ghost" id="resample">Load sample data</button></div>
 </section>
@@ -350,7 +363,7 @@ function model() {
   const withG = pays.filter(e => +e.gross > 0 && +e.amount > 0).sort((a, b) => a.date < b.date ? -1 : 1).slice(-3);
   const learned = withG.length ? withG.reduce((s, e) => s + Math.min(1, e.amount / Math.max(1, e.gross - dedOn(parse(e.date)))), 0) / withG.length * 100 : null;
   const nextNet = Math.max(0, pendingGross - dedOn(next || t)) * (learned ?? (+S.takeHome || 80)) / 100;
-  const moved = to => sum(spends.filter(e => inCycle(e) && String(e.cat).startsWith('From ') && e.to === to), e => +e.amount);
+  const moved = to => sum(spends.filter(e => inCycle(e) && String(e.cat).startsWith('From ') && e.to === to && (e.cat !== 'From Tip Jar' || (S.jar && S.jar.on))), e => +e.amount);
   const bs0 = S.billStart || '0000', sinceB = e => e.date >= bs0 && parse(e.date) <= t;
   const billPot = sum(money_.filter(sinceB), e => part(e, 'bills')) + sum(spends.filter(e => sinceB(e) && String(e.cat).startsWith('From ') && e.to === 'bills'), e => +e.amount) - sum(S.log.filter(e => e.kind === 'billpaid' && sinceB(e)), e => +(e.fromPot ?? e.amount));
   const withNd = S.bills.map((b, i) => ({...b, i, nd: b.next ? parse(b.next) : t}));
@@ -392,7 +405,8 @@ function model() {
   const stash = b => sum(S.log.filter(e => e.kind === 'stash' && e.bucket === b), e => +e.amount);
   const buffer = partAll('buffer') + sum(shifts, bonusOf) + stash('buffer') - out('From buffer');
   const tax = partAll('tax') + stash('tax') - out('From tax set-aside');
-  const spentCycle = sum(spends.filter(e => inCycle(e) && !String(e.cat).startsWith('From ')), e => +e.amount) + sum(S.log.filter(e => (e.kind === 'save' || e.kind === 'stash') && inCycle(e)), e => +e.amount);
+  const jarOn = !!(S.jar && S.jar.on);
+  const spentCycle = sum(spends.filter(e => inCycle(e) && !String(e.cat).startsWith('From ')), e => +e.amount) + sum(S.log.filter(e => (e.kind === 'save' || (e.kind === 'stash' && (jarOn || e.bucket !== 'jar'))) && inCycle(e)), e => +e.amount);
   let spendLeft = partCyc('spend') + moved('spend') - sum(shifts.filter(inCycle), bonusOf) - spentCycle;
   const jarShare = e => (norm(e) ? amtOf(e) * S.split.spend / 100 : 0) - bonusOf(e);
   const earned28 = shifts.concat(pays).filter(e => { const d = parse(e.date); return d > addDays(t, -28) && d <= t; });
@@ -406,8 +420,10 @@ function model() {
     const jIn = money_.filter(inJ);
     let bal = +J.seed || 0, released = 0, wk = 0, wkAmt = 0;
     paydays.forEach((pd, i) => { const nx = paydays[i + 1];
-      bal += sum(jIn.filter(e => e.date >= pd && (!nx || e.date < nx)), jarShare);
-      wkAmt = amtAt(pd); wk = Math.min(wkAmt, Math.max(0, bal)); bal -= wk; released += wk; });
+      const wkE = e => e.date >= pd && (!nx || e.date < nx);
+      bal += sum(jIn.filter(wkE), jarShare);
+      wkAmt = amtAt(pd); wk = Math.min(wkAmt, Math.max(0, bal)); bal -= wk; released += wk;
+      bal += sum(S.log.filter(e => e.kind === 'stash' && e.bucket === 'jar' && inJ(e) && wkE(e)), e => +e.amount) - sum(spends.filter(e => e.cat === 'From Tip Jar' && inJ(e) && wkE(e)), e => +e.amount); });
     const direct = sum(jIn, e => !norm(e) && e.dest === 'spend' ? amtOf(e) : 0);
     const movedJ = sum(spends.filter(e => inJ(e) && String(e.cat).startsWith('From ') && e.to === 'spend'), e => +e.amount);
     const spentJ = sum(spends.filter(e => inJ(e) && !String(e.cat).startsWith('From ')), e => +e.amount) + sum(S.log.filter(e => (e.kind === 'save' || e.kind === 'stash') && inJ(e)), e => +e.amount);
@@ -420,6 +436,7 @@ function model() {
 
 /* ---------- render ---------- */
 const fmtD = d => d.toLocaleDateString(undefined, {month:'short', day:'numeric'});
+let prevJar = null;
 function render() {
   const m = model();
   $('dateLine').textContent = m.t.toLocaleDateString(undefined, {weekday:'long', month:'long', day:'numeric'});
@@ -448,7 +465,14 @@ function render() {
   $('goals').innerHTML = m.goals.length ? m.goals.map(g => `<div class="item"><div class="l"><b>${esc(g.name)}</b>${g.saved >= g.target ? '<span class="tag t-ok">Reached</span>' : ''}</div><div class="bar"><i style="width:${g.target ? Math.min(100, g.saved / g.target * 100) : 0}%"></i></div><div class="l small"><span>${money(g.saved)} / ${money(g.target)}</span><span>${!g.by ? 'whenever' : g.saved >= g.target ? 'by ' + fmtD(parse(g.by)) : money(g.perWk) + '/week · by ' + fmtD(parse(g.by))}</span></div></div>`).join('') : '<p class="empty">No goals yet. Add them in Settings.</p>';
 
   const DAYN = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'], jr = m.jar;
-  const jarRow = jr ? `<button class="brow" data-bk="jar"><span><b>Tip Jar</b><small>Pays you ${money(jr.weekly)} every ${DAYN[jr.day]}${jr.weekly && jr.bal >= jr.weekly ? ' · ' + Math.floor(jr.bal / jr.weekly) + (Math.floor(jr.bal / jr.weekly) === 1 ? ' week' : ' weeks') + ' saved up' : ''}</small></span><b>${money(jr.bal)}</b></button>` : `<button class="brow" data-bk="jar"><span><b>Tip Jar</b><small>Get the same spending money every week, even on slow weeks</small></span><b class="t-ok">Set up ›</b></button>`;
+  $('jarSec').style.display = jr ? '' : 'none';
+  if (jr) { const f = jr.weekly ? Math.min(1, Math.max(0, jr.bal) / (jr.weekly * 4)) : 0; $('jarFill').style.transform = 'translateY(' + (90 - 90 * f) + 'px)';
+    const wks = jr.weekly ? Math.floor(jr.bal / jr.weekly) : 0;
+    $('jarLine').textContent = 'Pays you ' + money(jr.weekly) + ' every ' + DAYN[jr.day] + (wks ? ' · ' + wks + (wks === 1 ? ' week' : ' weeks') + ' saved up' : '');
+    $('jarSub').textContent = f >= 1 ? 'Full' : '';
+    if (prevJar != null && jr.bal > prevJar + .004) { countUp($('jarAmt'), prevJar, jr.bal); dropCoin(); } else $('jarAmt').textContent = money(jr.bal);
+    prevJar = jr.bal; } else prevJar = null;
+  const jarRow = jr ? '' : `<button class="brow" data-bk="jar"><span><b>Tip Jar</b><small>A jar that pays you the same spending money every week, even on slow weeks</small></span><b class="t-ok">Set up ›</b></button>`;
   $('buckets').innerHTML = jarRow + [['buffer', 'Slow-week buffer', 'Fills up on its own from every shift', m.buffer], ['taxout', 'Tax set-aside', 'Fills up on its own from every shift', m.tax], ['spend', 'Spending money left', jr ? (jr.short > 0.005 ? (jr.week < 0.005 ? 'Tip Jar is empty this week · it refills as you log shifts' : 'Tip Jar was low · paid you ' + money(jr.week) + ' of ' + money(jr.weekly) + ' this week') : 'This week\'s pay: ' + money(jr.weekly) + ' · next pay ' + fmtD(jr.nextPay)) : 'What\'s left this bill month to spend', m.spendLeft]].map(([k, l, h, v]) => `<button class="brow" data-bk="${k}"><span><b>${l}</b><small>${h}</small></span><b style="${v < 0 ? 'color:var(--bad)' : ''}">${money(v)}</b></button>`).join('') + '<p class="small">Tap one to add extra, take money out, or log spending. Change how much goes to each in Settings → Advanced. Tax set-aside is savings only, not tax advice.</p>';
 
   { const t = m.t, lm = new Date(t.getFullYear(), t.getMonth() - 1, 1), key = lm.getFullYear() + '-' + lm.getMonth();
@@ -494,6 +518,7 @@ function renderRecap() {
   const sh = S.log.filter(e => e.kind === 'shift' && inMonth(e, RM));
   const ws = sh.filter(e => +e.sales > 0), tipPct = ws.length ? ws.reduce((a, e) => a + (+e.cash || 0) + (+e.card || 0), 0) / ws.reduce((a, e) => a + +e.sales, 0) * 100 : null;
   const tot = sh.reduce((a, e) => { const c = calc(e); a.t += c.total; a.c += +e.cash || 0; a.k += +e.card || 0; a.h += +e.hours || 0; return a; }, {t:0, c:0, k:0, h:0});
+  const cov = sh.filter(e => +e.covers > 0).reduce((a, e) => { a.n += +e.covers; a.tips += (+e.cash || 0) + (+e.card || 0); a.sales += +e.sales || 0; return a; }, {n:0, tips:0, sales:0});
   const cg = {}; S.log.filter(e => e.kind === 'spend' && inMonth(e, RM)).forEach(e => { const c = catOf(e); if (c) cg[c] = (cg[c] || 0) + (+e.amount || 0); });
   const saved = S.log.filter(e => (e.kind === 'save' || e.kind === 'stash') && inMonth(e, RM)).reduce((a, e) => a + (+e.amount || 0), 0);
   const rows = Object.entries(cg).sort((a, b) => b[1] - a[1]), spent = rows.reduce((a, r) => a + r[1], 0);
@@ -505,7 +530,7 @@ function renderRecap() {
   }
   const dim = new Date(RM.getFullYear(), RM.getMonth() + 1, 0).getDate(), dayN = t.getDate();
   const pace = cur && dayN >= 3 && tot.t ? `<p class="pace">At your pace, about <b>${moneyR(tot.t / dayN * dim)}</b> this month</p>` : '';
-  $('recap').innerHTML = pace + `<div class="stats4"><div><span>Earned</span><b>${money(tot.t)}</b></div><div><span>Spent</span><b>${money(spent)}</b></div><div><span>Put toward goals</span><b>${money(saved)}</b></div><div><span>Real hourly</span><b>${tot.h ? money2(tot.t / tot.h) : '—'}</b></div><div><span>Cash tips</span><b>${money(tot.c)}</b></div><div><span>Card tips</span><b>${money(tot.k)}</b></div>${tipPct != null ? `<div><span>Tips % of sales</span><b>${Math.round(tipPct)}%</b></div>` : ''}</div>` + `<h3 style="font-size:16px;margin:18px 0 0">Where your spending went</h3>` + donut + `<p class="small">${sh.length} shift${sh.length === 1 ? '' : 's'} · ${Math.round(tot.h)} hours</p>`;
+  $('recap').innerHTML = pace + `<div class="stats4"><div><span>Earned</span><b>${money(tot.t)}</b></div><div><span>Spent</span><b>${money(spent)}</b></div><div><span>Set aside</span><b>${money(saved)}</b></div><div><span>Real hourly</span><b>${tot.h ? money2(tot.t / tot.h) : '—'}</b></div><div><span>Cash tips</span><b>${money(tot.c)}</b></div><div><span>Card tips</span><b>${money(tot.k)}</b></div>${tipPct != null ? `<div><span>Tips % of sales</span><b>${Math.round(tipPct)}%</b></div>` : ''}${cov.n ? `<div><span>Tips per guest</span><b>${money2(cov.tips / cov.n)}</b></div><div><span>Sales per guest</span><b>${money2(cov.sales / cov.n)}</b></div>` : ''}</div>` + `<h3 style="font-size:16px;margin:18px 0 0">Where your spending went</h3>` + donut + `<p class="small">${sh.length} shift${sh.length === 1 ? '' : 's'} · ${Math.round(tot.h)} hours</p>`;
 }
 $('seeAll').onclick = () => { document.querySelector('nav [data-v=stats]').click(); setTimeout(() => $('hist').scrollIntoView({block:'start'}), 50); };
 $('mPrev').onclick = () => { RM = new Date(RM.getFullYear(), RM.getMonth() - 1, 1); renderRecap(); };
@@ -514,20 +539,20 @@ $('recapBanner').onclick = () => { const t = today(), lm = new Date(t.getFullYea
 function renderStats(m) {
   const avg = (f, byDay) => { const g = {}, seen = {}; m.shifts.forEach(e => { const k = f(e), c = calc(e); g[k] = g[k] || {t:0, n:0, h:0}; g[k].t += c.total; g[k].h += +e.hours || 0; const dk = k + e.date; if (!(byDay && e.shift === 'Double' && seen[dk])) g[k].n++; seen[dk] = 1; }); return g; };
   const bs = avg(e => e.shift, true);
-  hbars($('byShift'), ['Breakfast', 'Lunch', 'Dinner', 'Double', 'Brunch', 'Late night', 'Other'].filter(k => bs[k] || ['Lunch', 'Dinner', 'Double'].includes(k)).map(k => [k, bs[k] ? bs[k].t / bs[k].n : 0, bs[k]?.n]), moneyR);
+  hbars($('byShift'), ['Breakfast', 'Lunch', 'Dinner', 'Double', 'Brunch', 'Late night', 'Other'].filter(k => Object.keys(bs).length ? bs[k] : ['Breakfast', 'Lunch', 'Dinner'].includes(k)).map(k => [k, bs[k] ? bs[k].t / bs[k].n : 0, bs[k]?.n]), moneyR);
   const bd = avg(e => days[parse(e.date).getDay()]);
   hbars($('byDay'), ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'].map(k => [k, bd[k] ? bd[k].t / bd[k].n : 0, bd[k]?.n]), moneyR);
   const bj = avg(e => e.job);
   hbars($('byJob'), S.jobs.map(j => [j.name.split(' · ').pop() + (S.jobs.filter(x => x.name.split(' · ').pop() === j.name.split(' · ').pop()).length > 1 ? ' (' + j.name.split(' · ')[0] + ')' : ''), bj[j.id]?.h ? bj[j.id].t / bj[j.id].h : 0, bj[j.id]?.n]), money2);
   renderRecap();
-  const desc = e => { const d = fmtD(parse(e.date)); return e.kind === 'shift' ? [`${d} · ${esc(e.shift)}`, money(calc(e).total)] : e.kind === 'pay' ? [`${d} · Paycheck`, money(e.amount)] : e.kind === 'have' ? [`${d} · ${e.fix ? 'Cash correction' : 'Money I already had'}`, money(e.amount)] : e.kind === 'save' ? [`${d} · To goal`, money(e.amount)] : e.kind === 'stash' ? [`${d} · To ${e.bucket === 'tax' ? 'tax set-aside' : 'buffer'}`, money(e.amount)] : [`${d} · ${esc(e.cat)}`, '-' + money(e.amount)]; };
+  const desc = e => { const d = fmtD(parse(e.date)); return e.kind === 'shift' ? [`${d} · ${esc(e.shift)}`, money(calc(e).total)] : e.kind === 'pay' ? [`${d} · Paycheck`, money(e.amount)] : e.kind === 'have' ? [`${d} · ${e.fix ? 'Cash correction' : 'Money I already had'}`, money(e.amount)] : e.kind === 'save' ? [`${d} · To goal`, money(e.amount)] : e.kind === 'stash' ? [`${d} · To ${(e.bucket === 'tax' ? 'tax set-aside' : e.bucket === 'jar' ? 'Tip Jar' : 'buffer')}`, money(e.amount)] : [`${d} · ${esc(e.cat)}`, '-' + money(e.amount)]; };
   const rec = S.log.filter(e => e.kind !== 'billpaid' && !e.fix).slice().sort((a, b) => a.date < b.date ? 1 : a.date > b.date ? -1 : 0).slice(0, 3);
   $('recentWrap').style.display = rec.length && !S.sample ? '' : 'none';
   $('recent').innerHTML = rec.map(e => { const [l, v] = desc(e); return `<button class="brow" data-edit="${e.id}"><span>${l}</span><b>${v}</b></button>`; }).join('');
   const list = S.log.slice().sort((a, b) => a.date < b.date ? 1 : -1).slice(0, 25);
   $('hist').innerHTML = list.length ? list.map(e => {
     const d = fmtD(parse(e.date));
-    const txt = e.kind === 'shift' ? `${d} · ${esc(e.shift)} · ${esc(e.jobName || job(e.job).name)}<b>${money(calc(e).total)}</b>` : e.kind === 'pay' ? `${d} · Paycheck<b>${money(e.amount)}</b>` : e.kind === 'bank' ? `${d} · Bank set to ${money(e.amount)}<b>${e.diff >= 0 ? '+' : ''}${money(e.diff)}</b>` : e.kind === 'have' ? `${d} · ${e.fix ? 'Cash correction' : 'Money I already had'}<b>${money(e.amount)}</b>` : e.kind === 'billpaid' ? `${d} · Paid ${esc(e.name)}<b>-${money(e.amount)}</b>` : e.kind === 'stash' ? `${d} · To ${e.bucket === 'tax' ? 'tax set-aside' : 'buffer'}<b>${money(e.amount)}</b>` : e.kind === 'save' ? `${d} · To ${esc((S.goals.find(g => g.id === e.goal) || {name:'goal'}).name)}<b>${money(e.amount)}</b>` : `${d} · ${esc(e.cat)}${e.to === 'bills' ? ' → bills' : e.to === 'spend' ? ' → spending' : e.what ? ' · ' + esc(e.what) : ''}${e.via ? ' · ' + e.via : ''}<b>-${money(e.amount)}</b>`;
+    const txt = e.kind === 'shift' ? `${d} · ${esc(e.shift)} · ${esc(e.jobName || job(e.job).name)}${e.note ? '<small class="nt"> · ' + esc(e.note) + '</small>' : ''}<b>${money(calc(e).total)}</b>` : e.kind === 'pay' ? `${d} · Paycheck<b>${money(e.amount)}</b>` : e.kind === 'bank' ? `${d} · Bank set to ${money(e.amount)}<b>${e.diff >= 0 ? '+' : ''}${money(e.diff)}</b>` : e.kind === 'have' ? `${d} · ${e.fix ? 'Cash correction' : 'Money I already had'}<b>${money(e.amount)}</b>` : e.kind === 'billpaid' ? `${d} · Paid ${esc(e.name)}<b>-${money(e.amount)}</b>` : e.kind === 'stash' ? `${d} · To ${(e.bucket === 'tax' ? 'tax set-aside' : e.bucket === 'jar' ? 'Tip Jar' : 'buffer')}<b>${money(e.amount)}</b>` : e.kind === 'save' ? `${d} · To ${esc((S.goals.find(g => g.id === e.goal) || {name:'goal'}).name)}<b>${money(e.amount)}</b>` : `${d} · ${esc(e.cat)}${e.to === 'bills' ? ' → bills' : e.to === 'spend' ? ' → spending' : e.what ? ' · ' + esc(e.what) : ''}${e.via ? ' · ' + e.via : ''}<b>-${money(e.amount)}</b>`;
     return `<div class="e"><span>${txt}</span><span class="eb">${e.kind !== 'billpaid' && !e.fix ? `<button data-edit="${e.id}">Edit</button>` : ''}<button data-del="${e.id}">Delete</button></span></div>`;
   }).join('') : '<p class="empty">Nothing logged yet.</p>';
 }
@@ -546,6 +571,7 @@ function renderSettings() {
   $('sGoals').innerHTML = S.goals.map(g => `<button class="brow" data-ed="goals:${g.id}"><span><b>${esc(g.name)}</b><small>${g.by ? 'By ' + fmtD(parse(g.by)) : 'Whenever'}</small></span><b>${money(+g.target || 0)}</b></button>`).join('');
   $('sDeds').innerHTML = (S.deds || []).map(x => `<button class="brow" data-ed="deds:${x.id}"><span><b>${esc(x.name)}</b><small>${x.freq === 'month' ? 'Once a month' : 'Every check'}</small></span><b>${money(+x.amt || 0)}</b></button>`).join('');
   $('sJobs').innerHTML = S.jobs.map(j => `<button class="brow" data-ed="jobs:${j.id}"><span><b>${esc(j.name)}</b><small>$${(+j.rate || 0).toFixed(2)}/hr · ${(j.tips || []).length ? j.tips.map(r => esc(r.to) + ' ' + (r.base === 'flat' ? '$' + r.amt : r.pct + '% of ' + {sales:'sales', alcohol:'alcohol', tips:'tips', other:'other sales'}[r.base])).join(', ') : 'no tip-out'}</small></span></button>`).join('');
+  $('sndSeg').innerHTML = [[1, 'On'], [0, 'Off']].map(([v, l]) => `<button data-snd="${v}" class="${(S.sound !== false) === !!v ? 'on' : ''}">${l}</button>`).join('');
   $('payAnchor').value = S.payAnchor; $('paySeg').innerHTML = [[7, 'Every week'], [14, 'Every 2 weeks'], [15, 'Twice a month'], [30, 'Once a month']].map(([v, l]) => `<button data-pe="${v}" class="${+S.payEvery === v ? 'on' : ''}">${l}</button>`).join(''); $('takeHome').value = S.takeHome; $('cycleDay').value = S.cycleDay;
   const names = {bills:'Bills', savings:'Savings', buffer:'Buffer', tax:'Tax set-aside', spend:'Spending'};
   $('sSplit').innerHTML = Object.keys(names).map(k => `<div><label for="sp-${k}">${names[k]} %</label><input id="sp-${k}" inputmode="decimal" data-split="${k}" value="${S.split[k]}"></div>`).join('');
@@ -627,6 +653,7 @@ const splitTot = () => {
   const sp = S.split; $('splitEx').innerHTML = `Every <b>$100</b> you take home → <b>$${+sp.bills}</b> bills · <b>$${+sp.savings}</b> savings · <b>$${+sp.buffer}</b> buffer · <b>$${+sp.tax}</b> tax · <b>$${+sp.spend}</b> spending`;
   $('presetSeg').innerHTML = Object.entries(PRESETS).map(([k, [l, v]]) => `<button data-pre="${k}" class="${Object.keys(v).every(x => +sp[x] === v[x]) ? 'on' : ''}">${l}</button>`).join('');
 };
+document.addEventListener('click', e => { const b = e.target.closest('[data-snd]'); if (b) { S.sound = b.dataset.snd === '1'; save(); renderSettings(); if (S.sound) sfx('coin'); } });
 document.addEventListener('click', e => { const b = e.target.closest('[data-pre]'); if (b) { S.split = {...PRESETS[b.dataset.pre][1]}; S.sample = false; save(); render(); } });
 const onEdit = (e, done) => {
   const el = e.target;
@@ -682,8 +709,23 @@ function celebrate(title, sub) {
   $('celeT').textContent = title; $('celeP').textContent = sub;
   const box = $('celeBox'); box.querySelectorAll('i').forEach(x => x.remove());
   if (!matchMedia('(prefers-reduced-motion: reduce)').matches) for (let i = 0; i < 28; i++) { const c = document.createElement('i'); c.style.left = Math.random() * 100 + '%'; c.style.background = COLORS[i % COLORS.length]; c.style.animationDelay = Math.random() * .5 + 's'; box.appendChild(c); }
-  $('cele').classList.add('on');
+  $('cele').classList.add('on'); sfx('cash');
 }
+let AC = null;
+function sfx(kind) {
+  if (S.sound === false) return;
+  try { AC = AC || new (window.AudioContext || window.webkitAudioContext)(); if (AC.state === 'suspended') AC.resume(); const t0 = AC.currentTime + .02;
+    const tone = (f, at, dur, vol, type) => { const o = AC.createOscillator(), g = AC.createGain(); o.type = type || 'triangle'; o.frequency.setValueAtTime(f, t0 + at); g.gain.setValueAtTime(.0001, t0 + at); g.gain.exponentialRampToValueAtTime(vol, t0 + at + .006); g.gain.exponentialRampToValueAtTime(.0001, t0 + at + dur); o.connect(g); g.connect(AC.destination); o.start(t0 + at); o.stop(t0 + at + dur + .05); };
+    if (kind === 'coin') { tone(1568, 0, .16, .22); tone(2093, .07, .4, .2); tone(4186, .07, .15, .04, 'sine'); }
+    else if (kind === 'cash') { [0, .08, .16].forEach((a, i) => { tone(1175 + i * 260, a, .18, .16); tone(3520, a + .02, .08, .05, 'sine'); }); tone(1568, .3, .55, .2); tone(2093, .33, .6, .18); }
+    else if (kind === 'ding') { tone(880, 0, .7, .2, 'sine'); tone(1318, 0, .7, .09, 'sine'); }
+  } catch (err) {}
+  try { if (navigator.vibrate) navigator.vibrate(kind === 'cash' ? [18, 50, 18] : 14); } catch (err) {}
+}
+const calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+function popMoney(txt) { if (calm()) return; const d = document.createElement('div'); d.className = 'pop'; d.textContent = txt; document.body.appendChild(d); setTimeout(() => d.remove(), 1200); }
+function countUp(el, from, to) { if (calm()) { el.textContent = money(to); return; } const t0 = performance.now(), dur = 800; const step = now => { const k = Math.min(1, (now - t0) / dur), v = from + (to - from) * (1 - Math.pow(1 - k, 3)); el.textContent = money(Math.round(v * 100) / 100); if (k < 1) requestAnimationFrame(step); }; requestAnimationFrame(step); }
+function dropCoin() { if (calm()) return; const w = $('jarWrap'); if (!w) return; for (let i = 0; i < 3; i++) setTimeout(() => { const c = document.createElement('i'); c.className = 'coin'; c.style.marginLeft = (-8 + (i - 1) * 6) + 'px'; w.appendChild(c); setTimeout(() => c.remove(), 800); }, i * 140); }
 $('celeOk').onclick = () => $('cele').classList.remove('on');
 let armed = {};
 function markPaid(id, force) {
@@ -695,7 +737,7 @@ function markPaid(id, force) {
   const mb = model().bills.find(x => x.id === id), fromPot = mb ? mb.cov : 0;
   const e = {id: uid(), kind: 'billpaid', bill: id, name: b.name, amount: +b.amt || 0, fromPot, date: iso(today()), due: prev};
   S.log.push(e); b.next = iso(nx); S.sample = false; save(); render();
-  toast(b.name + ' paid · next due ' + fmtD(nx) + (fromPot < (+b.amt || 0) ? ' · used ' + money(fromPot) + ' set aside' : '') + (model().bankNow != null ? ' · taken from bank' : ''), () => { S.log = S.log.filter(x => x.id !== e.id); b.next = prev; });
+  sfx('ding'); toast(b.name + ' paid · next due ' + fmtD(nx) + (fromPot < (+b.amt || 0) ? ' · used ' + money(fromPot) + ' set aside' : '') + (model().bankNow != null ? ' · taken from bank' : ''), () => { S.log = S.log.filter(x => x.id !== e.id); b.next = prev; });
 }
 document.addEventListener('click', e => { const b = e.target.closest('[data-paid]'); if (b) markPaid(b.dataset.paid); });
 let undoFn = null, tt;
@@ -729,6 +771,7 @@ const FLOW = {
     {q:'Total sales?', hint:'Optional. Shows your tip % (and figures your tip-out if it uses sales). Tap Skip if you don\'t care.', optional:true, skipIf:() => !(job(D.job).tips || []).some(r => r.base === 'sales') && !((+D.cash || 0) + (+D.card || 0)), html:() => moneyQ('sales')},
     {q:'Alcohol sales?', hint:'Your bar tip-out comes from this.', optional:true, skipIf:() => !(job(D.job).tips || []).some(r => r.base === 'alcohol'), html:() => moneyQ('alc')},
     {q:'Other sales?', optional:true, skipIf:() => !(job(D.job).tips || []).some(r => r.base === 'other'), html:() => `<p class="hint">For your ${esc((job(D.job).tips || []).filter(r => r.base === 'other').map(r => r.to).join(', '))} tip-out.</p>` + moneyQ('oth')},
+    {q:'How many guests?', hint:'Optional. Shows your sales and tips per guest. Skip if you don\'t count.', optional:true, skipIf:() => !+D.sales, html:() => `<div class="money"><input id="mIn" data-k="covers" inputmode="numeric" value="${D.covers ?? ''}" placeholder="0"></div>`},
     {q:'Did anyone tip you out?', hint:'Money other staff gave you tonight, like servers tipping out a host.', optional:true, html:() => moneyQ('tipIn')},
     {q:'How many hours?', html:() => `<div class="money"><input id="mIn" data-k="hours" inputmode="decimal" value="${D.hours ?? ''}" placeholder="0">h</div>`},
     {q:'Look right?', review:true}],
@@ -744,6 +787,8 @@ const FLOW = {
     {q:'How much spending money each week?', hint:() => 'Your tips go in the jar. It pays you the same amount every week, so a big night doesn\'t turn into overspending and a slow week doesn\'t hurt. Pick an amount your slow weeks can cover.' + (model().jarSuggest ? ' Lately your spending share has been about <b>' + money(Math.round(model().jarSuggest / 0.9)) + '</b> a week.' : ''), skipIf:() => D.act === 'day' || D.act === 'off', html:() => moneyQ('weekly')},
     {q:'What day should it pay you?', auto:true, skipIf:() => D.act === 'amt' || D.act === 'off', html:() => chips('day', [['1','Monday'],['2','Tuesday'],['3','Wednesday'],['4','Thursday'],['5','Friday'],['6','Saturday'],['0','Sunday']])},
     {q:'Look right?', review:true}],
+  jarIn: [{q:'How much are you putting in the jar?', hint:'It moves from your spending money into your Tip Jar.', html:() => moneyQ('amount')}, {q:'Look right?', review:true}],
+  jarOut: [{q:'How much are you taking out?', hint:'It goes to your spending money.', html:() => moneyQ('amount')}, {q:'Look right?', review:true}],
   fromsav: [{q:'How much did you take from savings?', hint:'Comes out of your savings pot.', html:() => moneyQ('amount')}, {q:'What\'s it for?', auto:true, skipIf:() => D.dir === 'in', html:() => chips('to', [['bills','Bills'],['spend','Spending money'],['used','Already spent it']])}, {q:'On what?', auto:true, skipIf:() => D.to !== 'used', html:() => chips('what', CATS)}, {q:'Paid with?', auto:true, skipIf:() => D.to !== 'used', html:() => chips('via', [['cash','Cash'],['card','Card (bank)']])}, {q:'Look right?', review:true}]
 };
 function openLog() { D = {date: iso(today()), paidOut:false, job: S.jobs.length === 1 ? S.jobs[0].id : undefined}; steps = FLOW.start.slice(); si = 0; $('sheet').classList.add('on'); draw(); }
@@ -757,7 +802,7 @@ function editEntry(id) {
   const FROMK = {'From savings':'fromsav', 'From buffer':'buffer', 'From tax set-aside':'taxout'};
   if (e.kind === 'spend' && FROMK[e.cat]) { D.kind = FROMK[e.cat]; if (D.kind !== 'fromsav') D.dir = 'out'; delete D.cat; }
   if (e.kind === 'stash') { D.kind = e.bucket === 'tax' ? 'taxout' : 'buffer'; D.dir = 'in'; }
-  ['cash','card','sales','alc','oth','tipIn','hours','amount','gross'].forEach(k => { if (D[k] === 0) D[k] = ''; });
+  ['cash','card','sales','alc','oth','tipIn','hours','amount','gross','covers'].forEach(k => { if (D[k] === 0) D[k] = ''; });
   steps = FLOW.start.concat(FLOW[D.kind]); si = 1; $('sheet').classList.add('on'); draw();
 }
 document.addEventListener('click', e => { const b = e.target.closest('[data-edit]'); if (b) editEntry(b.dataset.edit); });
@@ -791,9 +836,9 @@ function reviewHTML() {
   const dest = (k === 'shift' || k === 'pay') ? `<label class="dlab">Put this money toward</label><div class="seg" id="destSeg">${[['split','Split like normal'],['bills','All to bills'],['spend','All to spending'],['savings','All to savings'],['buffer','All to buffer']].map(([v, l]) => `<button data-dest="${v}" class="${(D.dest || 'split') === v ? 'on' : ''}">${l}</button>`).join('')}</div>` : '';
   if (k === 'jar') { const dn = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday']; rows = D.act === 'off' ? [['Tip Jar', 'Turning off'], ['Spending money', 'Goes back to your bill-month split']] : [['Weekly pay', money(+D.weekly || 0)], ['Payday', 'Every ' + dn[+D.day]]].concat(S.jar && S.jar.on ? [] : [['Starts with', money(Math.max(0, model().spendLeft)) + ' (your spending money now)']]);
     return `<div class="review">${rows.map(([a, b]) => `<div class="kv"><span>${a}</span><b>${esc(b)}</b></div>`).join('')}</div>`; }
-  return dest + `<div class="review" style="margin-top:${dest ? 18 : 0}px"><div class="kv"><span>Date</span><input type="date" id="dIn" aria-label="Date" value="${D.date}"></div>${rows.map(([a, b]) => `<div class="kv"><span>${a}</span><b>${esc(b)}</b></div>`).join('')}</div>`;
+  return dest + `<div class="review" style="margin-top:${dest ? 18 : 0}px"><div class="kv"><span>Date</span><input type="date" id="dIn" aria-label="Date" value="${D.date}"></div>${rows.map(([a, b]) => `<div class="kv"><span>${a}</span><b>${esc(b)}</b></div>`).join('')}${k === 'shift' ? `<div class="kv"><span>Note</span><input id="nIn" aria-label="Note" maxlength="80" placeholder="Optional" value="${esc(D.note || '')}"></div>` : ''}</div>`;
 }
-function grab() { const tx = $('tIn'); if (tx) D[tx.dataset.k] = tx.value.trim(); const m = $('mIn'); if (m) D[m.dataset.k] = m.value.replace(/[^0-9.]/g, ''); const d = $('dIn'); if (d && d.value) D.date = d.value; }
+function grab() { const tx = $('tIn'); if (tx) D[tx.dataset.k] = tx.value.trim(); const m = $('mIn'); if (m) D[m.dataset.k] = m.value.replace(/[^0-9.]/g, ''); const d = $('dIn'); if (d && d.value) D.date = d.value; const nt = $('nIn'); if (nt) D.note = nt.value.trim(); }
 function next() {
   grab();
   const vs = visible(), s = vs[si];
@@ -804,19 +849,23 @@ function next() {
       else if (!on) S.jar = {on:true, since:tk, day:+D.day, seed:Math.max(0, model().spendLeft), ex:S.log.filter(x => x.date >= tk).map(x => x.id), hist:[{from:tk, amt}]};
       else if (D.act === 'amt') S.jar.hist = (S.jar.hist || []).filter(h => h.from !== tk).concat({from:tk, amt});
       else if (D.act === 'day') S.jar.day = +D.day;
-      S.sample = false; save(); closeLog(); render(); toast(D.act === 'off' ? 'Tip Jar turned off' : on ? 'Tip Jar updated' : 'Tip Jar is on · ' + money(amt) + ' a week', () => { S.jar = old; }); return; }
+      S.sample = false; save(); closeLog(); render(); if (D.act !== 'off') sfx('coin'); toast(D.act === 'off' ? 'Tip Jar turned off' : on ? 'Tip Jar updated' : 'Tip Jar is on · ' + money(amt) + ' a week', () => { S.jar = old; }); return; }
     const orig = EDITING; const e = {...D, id: orig ? orig.id : uid()};
     if (e.kind === 'setbank') { const diff = Math.round(((+D.amount || 0) - (D.prev || 0)) * 100) / 100; e.kind = 'bank'; e.amount = +D.amount || 0; e.diff = diff; e.dest = diff > 0 ? (D.dest || 'split') : 'spend'; e.fix = true; delete e.prev; }
     if (e.kind === 'setcash') { const diff = Math.round(((+D.amount || 0) - (D.prev || 0)) * 100) / 100; if (!diff) { closeLog(); toast('Already matches'); return; } e.kind = 'have'; e.amount = diff; e.dest = diff > 0 ? (D.dest || 'split') : 'spend'; e.fix = true; delete e.prev; }
-    const FROM = {fromsav:'From savings', buffer:'From buffer', taxout:'From tax set-aside'};
+    const FROM = {fromsav:'From savings', buffer:'From buffer', taxout:'From tax set-aside', jarOut:'From Tip Jar'};
+    if (e.kind === 'jarIn') { e.kind = 'stash'; e.bucket = 'jar'; }
+    if (e.kind === 'jarOut') e.to = 'spend';
     if ((e.kind === 'buffer' || e.kind === 'taxout') && e.dir === 'in') { e.bucket = e.kind === 'buffer' ? 'buffer' : 'tax'; e.kind = 'stash'; }
     else if (FROM[e.kind]) { e.cat = FROM[e.kind]; e.kind = 'spend'; }
-    ['cash','card','sales','alc','oth','tipIn','hours','amount','gross'].forEach(k => { if (k in e) e[k] = +e[k] || 0; });
+    ['cash','card','sales','alc','oth','tipIn','hours','amount','gross','covers'].forEach(k => { if (k in e) e[k] = +e[k] || 0; });
     if (e.kind === 'shift' && !(orig && orig.job === e.job && orig.rate != null)) { const j = job(e.job); e.rate = j.rate; e.rules = (j.tips || []).map(r => ({...r})); e.jobName = j.name; }
     delete e.dbl; delete e.part;
     if (orig) { const i = S.log.findIndex(x => x.id === orig.id); S.log[i] = e; S.sample = false; save(); closeLog(); render(); toast('Updated', () => { const j = S.log.findIndex(x => x.id === e.id); S.log[j] = orig; }); return; }
     S.log.push(e); S.sample = false; save(); closeLog(); render();
     const c = e.kind === 'shift' ? calc(e) : null;
+    if (e.kind === 'shift' || e.kind === 'pay' || (e.kind === 'have' && !e.fix)) { sfx('cash'); popMoney('+' + money(c ? c.total : +e.amount)); }
+    else if (e.kind === 'stash' || e.kind === 'save') { sfx('coin'); popMoney('+' + money(+e.amount)); }
     if (D.part === 'AM') { const dt = D.date; openLog(); D.kind = 'shift'; D.date = dt; D.shift = 'Double'; D.part = 'PM'; D.job = undefined; steps = FLOW.start.concat(FLOW.shift); si = visible().findIndex(x => typeof x.q === 'function'); draw(); toast('First shift saved · ' + money(c.total) + '. Now your second shift.'); return; }
     toast(c ? 'Saved · ' + money(c.total) + ' earned' : 'Saved', () => { S.log = S.log.filter(x => x.id !== e.id); });
     return;
