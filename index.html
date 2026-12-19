@@ -153,7 +153,7 @@ details.row{padding:0}details.row > summary{cursor:pointer;list-style:none;displ
 .env{display:flex;align-items:center;gap:12px;padding:11px 0;border-bottom:1px solid var(--line)}.env:last-child{border:0}
 .env .ic{width:38px;height:26px;border-radius:5px;flex:none;position:relative;overflow:hidden}.env .ic::after{content:'';position:absolute;left:-2px;right:-2px;top:-14px;height:26px;border-bottom:2px solid rgba(0,0,0,.35);transform:skewY(0);clip-path:polygon(0 0,100% 0,50% 100%);background:rgba(255,255,255,.25)}
 .env span{flex:1;min-width:0}.env span small{display:block;color:var(--mute);font-size:13px}.env b{font-size:22px;font-weight:700}
-.wide2 .sl small{display:block;color:var(--mute);font-size:12px;margin-top:2px}.cele p{color:var(--mute);margin:0 0 22px}
+.wide2 .sl{flex:1;min-width:0;margin-right:12px}.wide2 .sl small{display:block;color:var(--mute);font-size:12px;margin-top:2px}.nums .wide2 strong{flex:none;overflow:visible}.cele p{color:var(--mute);margin:0 0 22px}
 .cele i{position:absolute;width:8px;height:14px;border-radius:2px;top:-20px;animation:fall 1.6s ease-in forwards}
 @keyframes fall{to{transform:translateY(420px) rotate(540deg);opacity:0}}
 .chips button.rep{background:var(--card2);border-color:var(--grn);display:flex;flex-direction:column;justify-content:center;padding:10px 20px}.chips button.rep small{font-size:13px;color:var(--mute);font-weight:400}
@@ -501,7 +501,7 @@ function render() {
   $('checkLbl').textContent = m.next ? 'Next check · ' + fmtD(m.next) : 'Next check';
   { const until = m.jar ? m.jar.nextPay : addDays(m.end, 1), days = Math.max(1, Math.round((until - m.t) / DAY)), sl = Math.max(0, m.spendLeft);
     $('safe').textContent = money(Math.floor(sl / days * 100) / 100); $('safe').style.color = sl <= 0 && S.log.length ? 'var(--warn)' : '';
-    $('safeSub').textContent = !S.log.length ? 'Log a shift or add your cash to see this' : sl <= 0 ? 'Spending money is used up for now' : days === 1 ? (m.jar ? 'Tip Jar pays you again tomorrow' : 'Last day of your bill month') : 'For each of the next ' + days + ' days, until ' + (m.jar ? 'Tip Jar pays you ' + fmtD(until) : 'your bill month starts over ' + fmtD(until)); }
+    $('safeSub').textContent = !S.log.length ? 'Log a shift or add your cash to see this' : sl <= 0 ? 'Spending money is used up for now' : days === 1 ? (m.jar ? 'Tip Jar pays you again tomorrow' : 'Last day of your bill month') : 'Each day for ' + days + ' days · until ' + fmtD(until); }
   $('check').textContent = money(m.nextNet);
   requestAnimationFrame(() => ['cash', 'bank', 'check'].forEach(id => { const el = $(id); el.style.fontSize = ''; let f = 28; while (el.scrollWidth > el.clientWidth && f > 14) { f -= 1; el.style.fontSize = f + 'px'; } }));
 
