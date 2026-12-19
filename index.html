@@ -85,7 +85,7 @@ section.view{display:none}section.view.on{display:block}
 <div class="bk" id="bkBanner"><p id="bkMsg">Back up your tips so you don't lose them.</p><button class="pill" id="bkNow">Back up</button></div>
 <section class="view on" id="v-home">
 <div class="sec" id="recentWrap"><h2>Recent <small><button class="linkb" id="seeAll">See all</button></small></h2><div id="recent"></div><p class="small">Tap one to edit it.</p></div>
-<div class="sec"><h2>Bills <small id="billSum"></small></h2><div id="bills"></div></div>
+<div class="sec"><h2>Bills <small id="billSum"></small></h2><div id="ahead"></div><div id="bills"></div></div>
 <div class="sec"><h2>Savings <small id="pot"></small></h2><div id="goals"></div></div>
 <div class="sec"><h2>Other money</h2><div id="buckets"></div></div>
 </section>
@@ -360,6 +360,9 @@ function model() {
     const dl = Math.round((b.nd - t) / DAY);
     return {...b, need: amt, cov, dl, st: cov >= amt ? 'ok' : dl < 0 ? 'late' : dl <= 7 ? 'bad' : 'warn'};
   });
+  let ahead = null;
+  const perMonth = sum(S.bills, b => (+b.amt || 0) * ({monthly:1, semi:2, '2weeks':26 / 12, weekly:52 / 12, quarterly:1 / 3, yearly:1 / 12}[b.freq || 'monthly'] || 1));
+  if (bills.length && perMonth > 0 && bills.every(b => b.st === 'ok')) { const days = Math.floor(Math.max(0, left) / perMonth * 30); ahead = {days, more: Math.max(0, perMonth - Math.max(0, left))}; }
   const total = sum(S.bills, b => (+b.amt || 0) * occ(b, b.next ? parse(b.next) : t, end).length);
   const covered = Math.min(Math.max(0, billPot), total), need = Math.max(0, total - covered);
   const helps = next && next <= end ? nextNet * S.split.bills / 100 : 0;
@@ -390,8 +393,29 @@ function model() {
   const buffer = partAll('buffer') + sum(shifts, bonusOf) + stash('buffer') - out('From buffer');
   const tax = partAll('tax') + stash('tax') - out('From tax set-aside');
   const spentCycle = sum(spends.filter(e => inCycle(e) && !String(e.cat).startsWith('From ')), e => +e.amount) + sum(S.log.filter(e => (e.kind === 'save' || e.kind === 'stash') && inCycle(e)), e => +e.amount);
-  const spendLeft = partCyc('spend') + moved('spend') - sum(shifts.filter(inCycle), bonusOf) - spentCycle;
-  return {cashSpent, bankNow, billPot, beyond, useSc, scUpcoming, potAll, learned, t, start, end, cashCycle, next, nextNet, bills, total, covered, need, helps, needAfter, shiftsLeft, perShift, pot, goals, buffer, tax, spendLeft, shifts, inCycle};
+  let spendLeft = partCyc('spend') + moved('spend') - sum(shifts.filter(inCycle), bonusOf) - spentCycle;
+  const jarShare = e => (norm(e) ? amtOf(e) * S.split.spend / 100 : 0) - bonusOf(e);
+  const earned28 = shifts.concat(pays).filter(e => { const d = parse(e.date); return d > addDays(t, -28) && d <= t; });
+  const jarSuggest = Math.max(0, Math.floor(sum(earned28, jarShare) / (span / 7) * 0.9 / 5) * 5);
+  let jar = null; const J = S.jar;
+  if (J && J.on && J.since) {
+    const ex = new Set(J.ex || []), inJ = e => e.date >= J.since && parse(e.date) <= t && !ex.has(e.id);
+    const hist = (J.hist || []).slice().sort((a, b) => a.from < b.from ? -1 : 1);
+    const amtAt = d => { let a = hist.length ? +hist[0].amt : 0; hist.forEach(h => { if (h.from <= d) a = +h.amt; }); return a; };
+    const paydays = [J.since]; for (let d = addDays(parse(J.since), 1); d <= t; d = addDays(d, 1)) if (d.getDay() === +J.day) paydays.push(iso(d));
+    const jIn = money_.filter(inJ);
+    let bal = +J.seed || 0, released = 0, wk = 0, wkAmt = 0;
+    paydays.forEach((pd, i) => { const nx = paydays[i + 1];
+      bal += sum(jIn.filter(e => e.date >= pd && (!nx || e.date < nx)), jarShare);
+      wkAmt = amtAt(pd); wk = Math.min(wkAmt, Math.max(0, bal)); bal -= wk; released += wk; });
+    const direct = sum(jIn, e => !norm(e) && e.dest === 'spend' ? amtOf(e) : 0);
+    const movedJ = sum(spends.filter(e => inJ(e) && String(e.cat).startsWith('From ') && e.to === 'spend'), e => +e.amount);
+    const spentJ = sum(spends.filter(e => inJ(e) && !String(e.cat).startsWith('From ')), e => +e.amount) + sum(S.log.filter(e => (e.kind === 'save' || e.kind === 'stash') && inJ(e)), e => +e.amount);
+    let nextPay = addDays(t, 1); while (nextPay.getDay() !== +J.day) nextPay = addDays(nextPay, 1);
+    jar = {bal, week: wk, weekly: wkAmt, short: Math.max(0, wkAmt - wk), nextPay, day: +J.day};
+    spendLeft = released + direct + movedJ - spentJ;
+  }
+  return {ahead, jar, jarSuggest, cashSpent, bankNow, billPot, beyond, useSc, scUpcoming, potAll, learned, t, start, end, cashCycle, next, nextNet, bills, total, covered, need, helps, needAfter, shiftsLeft, perShift, pot, goals, buffer, tax, spendLeft, shifts, inCycle};
 }
 
 /* ---------- render ---------- */
@@ -401,7 +425,7 @@ function render() {
   $('dateLine').textContent = m.t.toLocaleDateString(undefined, {weekday:'long', month:'long', day:'numeric'});
   $('sampleNote').style.display = S.sample ? '' : 'none';
   if (!S.bills.length) { $('msg').textContent = 'Let\'s set you up'; $('msgSub').textContent = 'Add your bills in Settings to see where you stand.'; }
-  else if (!m.need) { $('msg').innerHTML = '<span class="g">All bills covered</span>'; $('msgSub').textContent = 'Extra money goes to savings and spending.'; }
+  else if (!m.need) { $('msg').innerHTML = '<span class="g">All bills covered</span>'; $('msgSub').textContent = m.ahead && m.ahead.days > 0 ? (m.ahead.days >= 30 ? 'You\'re a full month ahead.' : 'You\'re ' + m.ahead.days + (m.ahead.days === 1 ? ' day' : ' days') + ' ahead on next month.') + ' Extra keeps you ahead.' : 'Extra money goes to savings and spending.'; }
   else if (!m.needAfter) { $('msg').innerHTML = '<span class="g">You\'re on track</span>'; $('msgSub').textContent = 'Your ' + (m.next ? fmtD(m.next) : 'next') + ' check covers the rest of your bills.'; }
   else { $('msg').innerHTML = '<span class="w">' + moneyR(Math.ceil(m.perShift)) + '</span> a shift'; $('msgSub').textContent = 'covers the rest of your bills · ' + m.shiftsLeft + ' shifts left this bill month' + (m.useSc ? (m.beyond > 0 ? ' (your schedule + estimate)' : ' (from your schedule)') : ''); }
   $('cash').textContent = money(m.cashCycle - m.cashSpent);
@@ -416,13 +440,16 @@ function render() {
   requestAnimationFrame(() => ['cash', 'bank', 'check'].forEach(id => { const el = $(id); el.style.fontSize = ''; let f = 28; while (el.scrollWidth > el.clientWidth && f > 14) { f -= 1; el.style.fontSize = f + 'px'; } }));
 
   $('billSum').textContent = S.bills.length ? money(Math.max(0, m.billPot)) + ' set aside' : '';
+  { const a = m.ahead; $('ahead').innerHTML = a ? `<div class="item ahead"><div class="l"><b>${a.days >= 30 ? 'A month ahead' : a.days + (a.days === 1 ? ' day' : ' days') + ' ahead'}</b><span class="tag ${a.days >= 30 ? 't-ok' : 't-warn'}">${a.days >= 30 ? Math.floor(a.days / 30) > 1 ? Math.floor(a.days / 30) + ' months ✓' : '✓' : 'Goal: a month'}</span></div><div class="bar"><i style="width:${Math.min(100, a.days / 30 * 100)}%"></i></div><div class="l small"><span>${a.days >= 30 ? 'Next month\'s bills are already set aside' : 'Extra set aside toward next month'}</span><span>${a.days >= 30 ? '' : money(a.more) + ' to go'}</span></div></div>` : ''; }
   const lab = {ok:['Covered','t-ok'], warn:['Building','t-warn'], bad:['Due soon','t-bad'], late:['Past due','t-bad']};
   $('bills').innerHTML = m.bills.length ? m.bills.map(b => `<div class="item"><div class="l"><b>${esc(b.name)}</b><span class="tag ${lab[b.st][1]}">${lab[b.st][0]}</span></div><div class="bar"><i style="width:${b.need ? Math.min(100, b.cov / b.need * 100) : 100}%;background:${b.st === 'bad' ? 'var(--warn)' : 'var(--grn)'}"></i></div><div class="l small"><span>${money(b.cov)} / ${money(b.need)} · ${b.dl < 0 ? 'was due ' + fmtD(b.nd) : b.dl === 0 ? 'due today' : 'due ' + fmtD(b.nd) + ' (' + b.dl + 'd)'}</span><button class="paid${S.log.some(e => e.kind === 'billpaid' && e.bill === b.id && e.date === iso(m.t)) ? ' done' : ''}" data-paid="${b.id}">${S.log.some(e => e.kind === 'billpaid' && e.bill === b.id && e.date === iso(m.t)) ? 'Paid ✓' : 'Paid'}</button></div></div>`).join('') : '<p class="empty">No bills yet. Add them in Settings.</p>';
 
   $('pot').textContent = money(m.potAll) + ' saved';
   $('goals').innerHTML = m.goals.length ? m.goals.map(g => `<div class="item"><div class="l"><b>${esc(g.name)}</b>${g.saved >= g.target ? '<span class="tag t-ok">Reached</span>' : ''}</div><div class="bar"><i style="width:${g.target ? Math.min(100, g.saved / g.target * 100) : 0}%"></i></div><div class="l small"><span>${money(g.saved)} / ${money(g.target)}</span><span>${!g.by ? 'whenever' : g.saved >= g.target ? 'by ' + fmtD(parse(g.by)) : money(g.perWk) + '/week · by ' + fmtD(parse(g.by))}</span></div></div>`).join('') : '<p class="empty">No goals yet. Add them in Settings.</p>';
 
-  $('buckets').innerHTML = [['buffer', 'Slow-week buffer', 'Fills up on its own from every shift', m.buffer], ['taxout', 'Tax set-aside', 'Fills up on its own from every shift', m.tax], ['spend', 'Spending money left', 'What\'s left this bill month to spend', m.spendLeft]].map(([k, l, h, v]) => `<button class="brow" data-bk="${k}"><span><b>${l}</b><small>${h}</small></span><b style="${v < 0 ? 'color:var(--bad)' : ''}">${money(v)}</b></button>`).join('') + '<p class="small">Tap one to add extra, take money out, or log spending. Change how much goes to each in Settings → Advanced. Tax set-aside is savings only, not tax advice.</p>';
+  const DAYN = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'], jr = m.jar;
+  const jarRow = jr ? `<button class="brow" data-bk="jar"><span><b>Tip Jar</b><small>Pays you ${money(jr.weekly)} every ${DAYN[jr.day]}${jr.weekly && jr.bal >= jr.weekly ? ' · ' + Math.floor(jr.bal / jr.weekly) + (Math.floor(jr.bal / jr.weekly) === 1 ? ' week' : ' weeks') + ' saved up' : ''}</small></span><b>${money(jr.bal)}</b></button>` : `<button class="brow" data-bk="jar"><span><b>Tip Jar</b><small>Get the same spending money every week, even on slow weeks</small></span><b class="t-ok">Set up ›</b></button>`;
+  $('buckets').innerHTML = jarRow + [['buffer', 'Slow-week buffer', 'Fills up on its own from every shift', m.buffer], ['taxout', 'Tax set-aside', 'Fills up on its own from every shift', m.tax], ['spend', 'Spending money left', jr ? (jr.short > 0.005 ? (jr.week < 0.005 ? 'Tip Jar is empty this week · it refills as you log shifts' : 'Tip Jar was low · paid you ' + money(jr.week) + ' of ' + money(jr.weekly) + ' this week') : 'This week\'s pay: ' + money(jr.weekly) + ' · next pay ' + fmtD(jr.nextPay)) : 'What\'s left this bill month to spend', m.spendLeft]].map(([k, l, h, v]) => `<button class="brow" data-bk="${k}"><span><b>${l}</b><small>${h}</small></span><b style="${v < 0 ? 'color:var(--bad)' : ''}">${money(v)}</b></button>`).join('') + '<p class="small">Tap one to add extra, take money out, or log spending. Change how much goes to each in Settings → Advanced. Tax set-aside is savings only, not tax advice.</p>';
 
   { const t = m.t, lm = new Date(t.getFullYear(), t.getMonth() - 1, 1), key = lm.getFullYear() + '-' + lm.getMonth();
     const show = t.getDate() <= 7 && S.recapSeen !== key && S.log.some(e => inMonth(e, lm)) && document.querySelector('nav [data-v=home]').classList.contains('on');
@@ -432,7 +459,8 @@ function render() {
     const g = m.goals.find(x => x.target && x.saved >= x.target && !S.cele['g' + x.id]);
     const bk = 'b' + iso(m.start);
     if (g) { S.cele['g' + g.id] = 1; save(); celebrate(g.name + ' goal reached', 'You saved ' + money(g.target) + '. That\'s real money set aside.'); }
-    else if (S.bills.length && m.total && !m.need && !S.cele[bk]) { S.cele[bk] = 1; save(); celebrate('All bills covered', 'Every bill this bill month is covered. Extra money goes to savings and spending.'); }
+    else if (m.ahead && m.ahead.days >= 30 && !S.cele.ahead30) { S.cele.ahead30 = 1; save(); celebrate('A full month ahead', 'This month\'s bills are covered and next month\'s are already set aside. You\'re living on last month\'s money now.'); }
+    else if (S.bills.length && m.total && !m.need && !S.cele[bk]) { S.cele[bk] = 1; save(); celebrate('All bills covered', 'Every bill this bill month is covered. Extra now starts getting you ahead on next month.'); }
   }
   renderStats(m); renderSettings(); renderBackup();
 }
@@ -712,11 +740,16 @@ const FLOW = {
   have: [{q:'How much money do you already have?', hint:'Cash at home, or money already saved for bills. Great when you first start using Cashout.', html:() => moneyQ('amount')}, {q:'Where should it go?', auto:true, html:() => chips('dest', [['split','Split like normal'],['bills','All to bills'],['savings','All to savings goals'],['buffer','All to slow-week buffer'],['spend','All to spending money']])}, {q:'Look right?', review:true}],
   buffer: [{q:'Slow-week buffer', hint:'This fills up on its own from every shift, plus extra on big nights. What do you want to do?', auto:true, html:() => chips('dir', [['in','Put extra money in'],['out','Take money out for a slow week']])}, {q:'How much?', html:() => moneyQ('amount')}, {q:'What\'s it for?', auto:true, skipIf:() => D.dir === 'in', html:() => chips('to', [['bills','Bills'],['spend','Spending money'],['used','Already spent it']])}, {q:'On what?', auto:true, skipIf:() => D.to !== 'used', html:() => chips('what', CATS)}, {q:'Paid with?', auto:true, skipIf:() => D.to !== 'used', html:() => chips('via', [['cash','Cash'],['card','Card (bank)']])}, {q:'Look right?', review:true}],
   taxout: [{q:'Tax set-aside', hint:'This fills up on its own from every shift. What do you want to do?', auto:true, html:() => chips('dir', [['in','Put extra money in'],['out','Take money out (I paid taxes)']])}, {q:'How much?', html:() => moneyQ('amount')}, {q:'What\'s it for?', auto:true, skipIf:() => D.dir === 'in', html:() => chips('to', [['bills','Bills'],['spend','Spending money'],['used','Already spent it']])}, {q:'On what?', auto:true, skipIf:() => D.to !== 'used', html:() => chips('what', CATS)}, {q:'Paid with?', auto:true, skipIf:() => D.to !== 'used', html:() => chips('via', [['cash','Cash'],['card','Card (bank)']])}, {q:'Look right?', review:true}],
+  jar: [{q:'Tip Jar', hint:'What do you want to change?', auto:true, skipIf:() => !(S.jar && S.jar.on), html:() => chips('act', [['amt','Weekly pay amount'],['day','Payday'],['off','Turn off Tip Jar']])},
+    {q:'How much spending money each week?', hint:() => 'Your tips go in the jar. It pays you the same amount every week, so a big night doesn\'t turn into overspending and a slow week doesn\'t hurt. Pick an amount your slow weeks can cover.' + (model().jarSuggest ? ' Lately your spending share has been about <b>' + money(Math.round(model().jarSuggest / 0.9)) + '</b> a week.' : ''), skipIf:() => D.act === 'day' || D.act === 'off', html:() => moneyQ('weekly')},
+    {q:'What day should it pay you?', auto:true, skipIf:() => D.act === 'amt' || D.act === 'off', html:() => chips('day', [['1','Monday'],['2','Tuesday'],['3','Wednesday'],['4','Thursday'],['5','Friday'],['6','Saturday'],['0','Sunday']])},
+    {q:'Look right?', review:true}],
   fromsav: [{q:'How much did you take from savings?', hint:'Comes out of your savings pot.', html:() => moneyQ('amount')}, {q:'What\'s it for?', auto:true, skipIf:() => D.dir === 'in', html:() => chips('to', [['bills','Bills'],['spend','Spending money'],['used','Already spent it']])}, {q:'On what?', auto:true, skipIf:() => D.to !== 'used', html:() => chips('what', CATS)}, {q:'Paid with?', auto:true, skipIf:() => D.to !== 'used', html:() => chips('via', [['cash','Cash'],['card','Card (bank)']])}, {q:'Look right?', review:true}]
 };
 function openLog() { D = {date: iso(today()), paidOut:false, job: S.jobs.length === 1 ? S.jobs[0].id : undefined}; steps = FLOW.start.slice(); si = 0; $('sheet').classList.add('on'); draw(); }
 function openKind(kind) { openLog(); D.kind = kind; steps = FLOW.start.concat(FLOW[kind]); si = 1; draw(); }
-document.addEventListener('click', e => { const b = e.target.closest('[data-bk]'); if (b) openKind(b.dataset.bk); });
+document.addEventListener('click', e => { const b = e.target.closest('[data-bk]'); if (!b) return; if (b.dataset.bk !== 'jar') return openKind(b.dataset.bk);
+  const on = S.jar && S.jar.on, m = model(); openKind('jar'); D.weekly = on ? m.jar.weekly : (m.jarSuggest || ''); D.day = String(on ? S.jar.day : 1); draw(); });
 let EDITING = null;
 function editEntry(id) {
   const e = S.log.find(x => x.id === id); if (!e) return;
@@ -733,7 +766,7 @@ function visible() { return steps.filter(s => !(s.skipIf && s.skipIf())); }
 function draw() {
   const vs = visible(), s = vs[si];
   $('dots').innerHTML = vs.map((_, i) => `<i class="${i <= si ? 'on' : ''}"></i>`).join('');
-  let body = `<h2>${typeof s.q === 'function' ? s.q() : s.q}</h2>` + (s.hint ? `<p class="hint">${s.hint}</p>` : '');
+  let body = `<h2>${typeof s.q === 'function' ? s.q() : s.q}</h2>` + (s.hint ? `<p class="hint">${typeof s.hint === 'function' ? s.hint() : s.hint}</p>` : '');
   if (s.review) body += reviewHTML(); else body += s.html();
   $('q').innerHTML = body;
   $('qSkip').style.display = s.optional ? '' : 'none';
@@ -756,6 +789,8 @@ function reviewHTML() {
   if (k === 'shift') { const c = calc(D); rows = [['Shift', D.shift], ['Job', job(D.job).name], ['Cash tips', money2(+D.cash || 0)], ['Card tips', money2(+D.card || 0) + (+D.card ? (D.paidOut ? ' · paid tonight' : ' · on paycheck') : '')], ['Tip-out paid', money2(c.tipOut) + ((job(D.job).tips || []).length > 1 ? ' (' + job(D.job).tips.map(r => r.to + ' ' + money(ruleAmt(r, basesOf(D)))).join(', ') + ')' : '')], ['Tip-out received', money2(+D.tipIn || 0)], ['Hours', +D.hours || 0]].concat(+D.sales ? [['Tips % of sales', Math.round(((+D.cash || 0) + (+D.card || 0)) / +D.sales * 100) + '%']] : []).concat([ ['In your pocket tonight', money2(c.inHand)], ['Coming on next check', money2(c.pending)]]); }
   else rows = (k === 'setcash' || k === 'setbank' ? [] : [['Amount', money2(+D.amount || 0)]]).concat(k === 'spend' ? [['Category', D.cat]] : []).concat(k === 'buffer' || k === 'taxout' ? [['', D.dir === 'in' ? 'Adding to ' + (k === 'buffer' ? 'buffer' : 'tax set-aside') : 'Taking out of ' + (k === 'buffer' ? 'buffer' : 'tax set-aside')]] : []).concat(k === 'setbank' ? [['Bank was', money(D.prev || 0)], ['Bank will be', money(+D.amount || 0)], [(+D.amount || 0) >= (D.prev || 0) ? 'Extra goes to' : 'Difference', (+D.amount || 0) >= (D.prev || 0) ? ({split:'Split like normal', bills:'Bills', savings:'Savings goals', buffer:'Slow-week buffer', spend:'Spending money'}[D.dest] || '—') : '-' + money((D.prev || 0) - (+D.amount || 0)) + ' from spending money']] : []).concat(k === 'setcash' ? [['Cash was', money(D.prev || 0)], ['Cash will be', money(+D.amount || 0)], [(+D.amount || 0) >= (D.prev || 0) ? 'Extra goes to' : 'Difference', (+D.amount || 0) >= (D.prev || 0) ? ({split:'Split like normal', bills:'Bills', savings:'Savings goals', buffer:'Slow-week buffer', spend:'Spending money'}[D.dest] || '—') : '-' + money((D.prev || 0) - (+D.amount || 0)) + ' from spending money']] : []).concat(k === 'have' ? [['Goes to', {split:'Split like normal', bills:'Bills', savings:'Savings goals', buffer:'Slow-week buffer', spend:'Spending money'}[D.dest]]] : []).concat(D.to ? [['For', {bills:'Bills', spend:'Spending money', used:'Already spent'}[D.to]]] : []).concat(D.to === 'used' && D.what ? [['On', D.what]] : []).concat(D.via ? [['Paid with', D.via === 'card' ? 'Card (bank)' : 'Cash']] : []).concat(k === 'save' ? [['Goal', (S.goals.find(g => g.id === D.goal) || {}).name || '']] : []).concat(k === 'pay' && +D.gross ? [['Gross pay', money2(+D.gross)], ['Take-home', Math.round(+D.amount / +D.gross * 100) + '%']] : []).concat(k === 'pay' ? payCheckRows() : []);
   const dest = (k === 'shift' || k === 'pay') ? `<label class="dlab">Put this money toward</label><div class="seg" id="destSeg">${[['split','Split like normal'],['bills','All to bills'],['spend','All to spending'],['savings','All to savings'],['buffer','All to buffer']].map(([v, l]) => `<button data-dest="${v}" class="${(D.dest || 'split') === v ? 'on' : ''}">${l}</button>`).join('')}</div>` : '';
+  if (k === 'jar') { const dn = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday']; rows = D.act === 'off' ? [['Tip Jar', 'Turning off'], ['Spending money', 'Goes back to your bill-month split']] : [['Weekly pay', money(+D.weekly || 0)], ['Payday', 'Every ' + dn[+D.day]]].concat(S.jar && S.jar.on ? [] : [['Starts with', money(Math.max(0, model().spendLeft)) + ' (your spending money now)']]);
+    return `<div class="review">${rows.map(([a, b]) => `<div class="kv"><span>${a}</span><b>${esc(b)}</b></div>`).join('')}</div>`; }
   return dest + `<div class="review" style="margin-top:${dest ? 18 : 0}px"><div class="kv"><span>Date</span><input type="date" id="dIn" aria-label="Date" value="${D.date}"></div>${rows.map(([a, b]) => `<div class="kv"><span>${a}</span><b>${esc(b)}</b></div>`).join('')}</div>`;
 }
 function grab() { const tx = $('tIn'); if (tx) D[tx.dataset.k] = tx.value.trim(); const m = $('mIn'); if (m) D[m.dataset.k] = m.value.replace(/[^0-9.]/g, ''); const d = $('dIn'); if (d && d.value) D.date = d.value; }
@@ -763,6 +798,13 @@ function next() {
   grab();
   const vs = visible(), s = vs[si];
   if (s.review) {
+    if (D.kind === 'jar') { const old = S.jar ? JSON.parse(JSON.stringify(S.jar)) : null, tk = iso(today()), amt = +D.weekly || 0, on = S.jar && S.jar.on;
+      if (D.act !== 'off' && D.act !== 'day' && !amt) { toast('Enter a weekly amount'); return; }
+      if (D.act === 'off') S.jar = {...S.jar, on:false};
+      else if (!on) S.jar = {on:true, since:tk, day:+D.day, seed:Math.max(0, model().spendLeft), ex:S.log.filter(x => x.date >= tk).map(x => x.id), hist:[{from:tk, amt}]};
+      else if (D.act === 'amt') S.jar.hist = (S.jar.hist || []).filter(h => h.from !== tk).concat({from:tk, amt});
+      else if (D.act === 'day') S.jar.day = +D.day;
+      S.sample = false; save(); closeLog(); render(); toast(D.act === 'off' ? 'Tip Jar turned off' : on ? 'Tip Jar updated' : 'Tip Jar is on · ' + money(amt) + ' a week', () => { S.jar = old; }); return; }
     const orig = EDITING; const e = {...D, id: orig ? orig.id : uid()};
     if (e.kind === 'setbank') { const diff = Math.round(((+D.amount || 0) - (D.prev || 0)) * 100) / 100; e.kind = 'bank'; e.amount = +D.amount || 0; e.diff = diff; e.dest = diff > 0 ? (D.dest || 'split') : 'spend'; e.fix = true; delete e.prev; }
     if (e.kind === 'setcash') { const diff = Math.round(((+D.amount || 0) - (D.prev || 0)) * 100) / 100; if (!diff) { closeLog(); toast('Already matches'); return; } e.kind = 'have'; e.amount = diff; e.dest = diff > 0 ? (D.dest || 'split') : 'spend'; e.fix = true; delete e.prev; }
