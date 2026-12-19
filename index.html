@@ -97,11 +97,17 @@ section.view{display:none}section.view.on{display:block}
 .hist .e{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:12px 0;font-size:15px;border-bottom:1px solid var(--line)}
 .hist .e b{margin-left:6px}.linkb{background:none;border:0;color:var(--grn);font-size:14px;padding:8px 0;min-height:36px}
 .hist .eb{display:flex;gap:6px;flex:none}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}.cal .h{font-size:11px;color:var(--mute);text-align:center;padding-bottom:2px}
+.cal button{aspect-ratio:1/1.05;border:0;border-radius:10px;background:var(--card);color:var(--ink);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;padding:0;font-size:13px;min-height:0}
+.cal button small{font-size:10px;font-weight:700;color:var(--ink)}.cal button.hot,.cal button.hot small{color:#000}.cal button.today{box-shadow:inset 0 0 0 2px var(--ink)}.cal button.sel{box-shadow:inset 0 0 0 2px var(--grn)}.cal i{display:block}
+.calDay{background:var(--card);border-radius:14px;padding:10px 14px;margin-top:10px;font-size:15px}.calDay .kv{display:flex;justify-content:space-between;gap:8px;padding:6px 0}
+.tots .row{display:flex;justify-content:space-between;align-items:baseline;padding:12px 0;border-bottom:1px solid var(--line);font-size:16px}.tots .row small{display:block;color:var(--mute);font-size:13px}.tots h3{font-size:15px;color:var(--mute);font-weight:600;margin:18px 0 0}
 .hist .e button{border:0;background:var(--card2);border-radius:18px;padding:0 12px;font-size:13px;min-height:36px;color:var(--mute)}
 </style>
 <section class="view" id="v-stats">
 <h1 class="pagehd">Insights</h1>
-<div class="sec"><div class="mnav"><button id="mPrev" aria-label="Previous month">‹</button><h2 id="mTitle"></h2><button id="mNext" aria-label="Next month">›</button></div><div id="recap"></div></div>
+<div class="sec"><div class="mnav"><button id="mPrev" aria-label="Previous month">‹</button><h2 id="mTitle"></h2><button id="mNext" aria-label="Next month">›</button></div><div id="recap"></div><h3 style="font-size:16px;margin:20px 0 8px">Calendar</h3><div class="cal" id="cal"></div><div id="calDay"></div></div>
+<div class="sec"><h2>Totals</h2><div id="totals"></div><p class="small">Year totals are handy at tax time. Not tax advice.</p></div>
 <div class="sec"><h2>By shift</h2><div class="hbars" id="byShift"></div><p class="small">Average take-home per shift.</p></div>
 <div class="sec"><h2>Best days</h2><div class="hbars" id="byDay"></div></div>
 <div class="sec"><h2>By job and role</h2><div class="hbars" id="byJob"></div><p class="small">Average per hour.</p></div>
@@ -530,9 +536,20 @@ function renderRecap() {
   }
   const dim = new Date(RM.getFullYear(), RM.getMonth() + 1, 0).getDate(), dayN = t.getDate();
   const pace = cur && dayN >= 3 && tot.t ? `<p class="pace">At your pace, about <b>${moneyR(tot.t / dayN * dim)}</b> this month</p>` : '';
+ { const first = new Date(RM.getFullYear(), RM.getMonth(), 1), byD = {};
+    sh.forEach(e => { byD[e.date] = (byD[e.date] || 0) + calc(e).total; });
+    const mx = Math.max(1, ...Object.values(byD)), tk = iso(t), cmp = v => v >= 1000 ? '$' + (v / 1000).toFixed(1) + 'k' : '$' + Math.round(v);
+    let cells = ['S','M','T','W','T','F','S'].map(d => `<span class="h">${d}</span>`).join('') + '<i></i>'.repeat(first.getDay());
+    for (let d = 1; d <= dim; d++) { const k = iso(new Date(RM.getFullYear(), RM.getMonth(), d)), v = byD[k] || 0, a = v ? .18 + .82 * v / mx : 0;
+      cells += `<button data-cal="${k}" class="${k === tk ? 'today ' : ''}${k === CALSEL ? 'sel ' : ''}${a > .6 ? 'hot' : ''}" style="${v ? `background:rgba(0,210,106,${a.toFixed(2)})` : ''}" aria-label="${fmtD(parse(k))}${v ? ' ' + money(v) : ''}">${d}${v ? `<small>${cmp(v)}</small>` : ''}</button>`; }
+    $('cal').innerHTML = cells;
+    const dsh = CALSEL && parse(CALSEL).getMonth() === RM.getMonth() && parse(CALSEL).getFullYear() === RM.getFullYear() ? S.log.filter(e => e.kind === 'shift' && e.date === CALSEL) : null;
+    $('calDay').innerHTML = dsh ? `<div class="calDay"><b>${parse(CALSEL).toLocaleDateString(undefined, {weekday:'long', month:'short', day:'numeric'})}</b>${dsh.length ? dsh.map(e => `<div class="kv"><span>${esc(e.shift)} · ${esc(e.jobName || job(e.job).name)}${e.note ? ' · ' + esc(e.note) : ''}</span><b>${money(calc(e).total)}</b></div>`).join('') : '<div class="kv"><span>No shifts logged</span></div>'}</div>` : ''; }
   $('recap').innerHTML = pace + `<div class="stats4"><div><span>Earned</span><b>${money(tot.t)}</b></div><div><span>Spent</span><b>${money(spent)}</b></div><div><span>Set aside</span><b>${money(saved)}</b></div><div><span>Real hourly</span><b>${tot.h ? money2(tot.t / tot.h) : '—'}</b></div><div><span>Cash tips</span><b>${money(tot.c)}</b></div><div><span>Card tips</span><b>${money(tot.k)}</b></div>${tipPct != null ? `<div><span>Tips % of sales</span><b>${Math.round(tipPct)}%</b></div>` : ''}${cov.n ? `<div><span>Tips per guest</span><b>${money2(cov.tips / cov.n)}</b></div><div><span>Sales per guest</span><b>${money2(cov.sales / cov.n)}</b></div>` : ''}</div>` + `<h3 style="font-size:16px;margin:18px 0 0">Where your spending went</h3>` + donut + `<p class="small">${sh.length} shift${sh.length === 1 ? '' : 's'} · ${Math.round(tot.h)} hours</p>`;
 }
 $('seeAll').onclick = () => { document.querySelector('nav [data-v=stats]').click(); setTimeout(() => $('hist').scrollIntoView({block:'start'}), 50); };
+let CALSEL = null;
+document.addEventListener('click', e => { const b = e.target.closest('[data-cal]'); if (b) { CALSEL = CALSEL === b.dataset.cal ? null : b.dataset.cal; renderRecap(); } });
 $('mPrev').onclick = () => { RM = new Date(RM.getFullYear(), RM.getMonth() - 1, 1); renderRecap(); };
 $('mNext').onclick = () => { RM = new Date(RM.getFullYear(), RM.getMonth() + 1, 1); renderRecap(); };
 $('recapBanner').onclick = () => { const t = today(), lm = new Date(t.getFullYear(), t.getMonth() - 1, 1); S.recapSeen = lm.getFullYear() + '-' + lm.getMonth(); save(); RM = lm; document.querySelector('nav [data-v=stats]').click(); };
@@ -545,6 +562,11 @@ function renderStats(m) {
   const bj = avg(e => e.job);
   hbars($('byJob'), S.jobs.map(j => [j.name.split(' · ').pop() + (S.jobs.filter(x => x.name.split(' · ').pop() === j.name.split(' · ').pop()).length > 1 ? ' (' + j.name.split(' · ')[0] + ')' : ''), bj[j.id]?.h ? bj[j.id].t / bj[j.id].h : 0, bj[j.id]?.n]), money2);
   renderRecap();
+  { const t = today(), mon = addDays(t, -((t.getDay() + 6) % 7)), sumR = (a, b) => { const r = {t:0, h:0, n:0, c:0, k:0, o:0}, seen = {}; m.shifts.forEach(e => { if (e.date < a || e.date > b) return; const c = calc(e); r.t += c.total; r.h += +e.hours || 0; r.c += +e.cash || 0; r.k += +e.card || 0; r.o += c.tipOut; if (!(e.shift === 'Double' && seen[e.date])) r.n++; seen[e.date] = 1; }); return r; };
+    const line = (l, r) => `<div class="row"><span>${l}<small>${r.n} shift${r.n === 1 ? '' : 's'} · ${Math.round(r.h)} hours${r.h ? ' · ' + money2(r.t / r.h) + '/hr' : ''}</small></span><b>${money(r.t)}</b></div>`;
+    const tw = sumR(iso(mon), iso(t)), lw = sumR(iso(addDays(mon, -7)), iso(addDays(mon, -1))), y = t.getFullYear(), ty = sumR(y + '-01-01', iso(t)), ly = sumR((y - 1) + '-01-01', (y - 1) + '-12-31');
+    const yb = (l, r) => `<h3>${l}</h3><div class="stats4"><div><span>Earned</span><b>${money(r.t)}</b></div><div><span>Shifts</span><b>${r.n}</b></div><div><span>Cash tips</span><b>${money(r.c)}</b></div><div><span>Card tips</span><b>${money(r.k)}</b></div><div><span>Tip-outs paid</span><b>${money(r.o)}</b></div><div><span>Hours</span><b>${Math.round(r.h)}</b></div></div>`;
+    $('totals').innerHTML = `<div class="tots">${line('This week', tw)}${line('Last week', lw)}${yb(y + ' so far', ty)}${ly.n ? yb(String(y - 1), ly) : ''}</div>`; }
   const desc = e => { const d = fmtD(parse(e.date)); return e.kind === 'shift' ? [`${d} · ${esc(e.shift)}`, money(calc(e).total)] : e.kind === 'pay' ? [`${d} · Paycheck`, money(e.amount)] : e.kind === 'have' ? [`${d} · ${e.fix ? 'Cash correction' : 'Money I already had'}`, money(e.amount)] : e.kind === 'save' ? [`${d} · To goal`, money(e.amount)] : e.kind === 'stash' ? [`${d} · To ${(e.bucket === 'tax' ? 'tax set-aside' : e.bucket === 'jar' ? 'Tip Jar' : 'buffer')}`, money(e.amount)] : [`${d} · ${esc(e.cat)}`, '-' + money(e.amount)]; };
   const rec = S.log.filter(e => e.kind !== 'billpaid' && !e.fix).slice().sort((a, b) => a.date < b.date ? 1 : a.date > b.date ? -1 : 0).slice(0, 3);
   $('recentWrap').style.display = rec.length && !S.sample ? '' : 'none';
@@ -757,7 +779,7 @@ document.querySelectorAll('nav [data-v]').forEach(b => b.onclick = () => {
 let D, steps, si;
 const chips = (key, opts) => `<div class="chips">${opts.map(([v, l]) => `<button data-k="${key}" data-val="${esc(v)}" class="${D[key] === v ? 'on' : ''}">${esc(l)}</button>`).join('')}</div>`;
 const moneyQ = key => `<div class="money">$<input id="mIn" data-k="${key}" inputmode="decimal" value="${D[key] ?? ''}" placeholder="0" autocomplete="off"></div>`;
-const CATS = ['Groceries','Eating out','Gas','Entertainment','Online shopping','Kids','Household','Personal care','Other'].map(c => [c, c]);
+const CATS = ['Groceries','Eating out','After shift','Gas','Entertainment','Online shopping','Kids','Household','Personal care','Other'].map(c => [c, c]);
 const lastShift = () => { const l = S.log.filter(e => e.kind === 'shift' && S.jobs.some(j => j.id === e.job)).sort((a, b) => a.date < b.date ? -1 : 1).pop(); return l || null; };
 const FLOW = {
   start: [{q:'What are you logging?', auto:true, html:() => (lastShift() ? `<div class="chips" style="margin-bottom:10px"><button data-k="kind" data-val="repeat" class="rep"><b>Same as last shift</b><small>${esc(lastShift().shift)} · ${esc(job(lastShift().job).name)}</small></button></div>` : '') + chips('kind', [['shift','A shift'],['pay','A paycheck'],['spend','Spending'],['have','Money I already have'],['save','Money toward a goal'],['fromsav','Money from savings']])}],
