@@ -778,7 +778,7 @@ $('bkRestore').onclick = () => {
     const old = S; S = data; save(); $('bkIn').value = ''; render(); toast('Restored', () => { S = old; });
   } catch (e) { toast('That code didn\'t work. Paste the whole backup code.'); }
 };
-$('fresh').onclick = () => { const old = S; S = blank(); save(); render(); toast('Cleared', () => { S = old; }); };
+$('fresh').onclick = () => { const old = S; S = blank(); save(); render(); document.querySelector('nav [data-v=home]').click(); openLog(); D.kind = 'setup'; D.payEvery = '14'; steps = FLOW.setup.slice(); si = 0; draw(); toast('Cleared', () => { closeLog(); S = old; }); };
 $('resample').onclick = () => { const old = S; S = sample(); save(); render(); toast('Sample loaded', () => { S = old; }); };
 
 function celebrate(title, sub) {
