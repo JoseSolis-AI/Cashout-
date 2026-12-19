@@ -51,7 +51,7 @@ input,select,textarea{font:inherit;font-size:16px;color:var(--ink)}
 <div class="date" id="dateLine"></div>
 <h1 id="msg"></h1>
 <div class="sub" id="msgSub"></div>
-<div class="nums"><button class="numb" id="cashBox"><span>Cash this month ›</span><strong id="cash"></strong></button><button class="numb" id="bankBox"><span>In the bank ›</span><strong id="bank"></strong></button><div class="wide2"><span id="checkLbl">Next check</span><strong id="check"></strong></div></div><p class="small" id="cashHint" style="margin:8px 0 0"></p>
+<div class="nums"><button class="numb" id="cashBox"><span>Cash this month ›</span><strong id="cash"></strong></button><button class="numb" id="bankBox"><span>In the bank ›</span><strong id="bank"></strong></button><div class="wide2"><span id="checkLbl">Next check</span><strong id="check"></strong></div><div class="wide2"><span class="sl">Safe to spend today<small id="safeSub"></small></span><strong id="safe"></strong></div></div><p class="small" id="cashHint" style="margin:8px 0 0"></p>
 <div class="logwrap" id="todayWrap"><button class="schedrow logrow" id="todayLog"><span><b>Done with your shift?</b> Log it</span><i>+</i></button><button class="notyet" id="notYet">Not yet</button></div>
 <button class="schedrow" id="schedBtn"><span id="schedTxt"></span><i>›</i></button>
 <div class="sample" id="sampleNote">Sample data. Change it in Settings.</div>
@@ -148,7 +148,12 @@ details.row{padding:0}details.row > summary{cursor:pointer;list-style:none;displ
 .cele{position:fixed;inset:0;z-index:30;background:rgba(0,0,0,.85);display:none;align-items:center;justify-content:center;padding:24px}.cele.on{display:flex}
 .cele .box{background:var(--card);border-radius:28px;padding:32px 24px;text-align:center;max-width:360px;width:100%;position:relative;overflow:hidden}
 .cele .ring{width:84px;height:84px;border-radius:50%;background:var(--grn);margin:0 auto 18px;display:grid;place-items:center}.cele .ring svg{width:44px;height:44px;stroke:#000;stroke-width:3;fill:none;stroke-linecap:round;stroke-linejoin:round}
-.cele h2{font-size:28px;margin:0 0 8px}.cele p{color:var(--mute);margin:0 0 22px}
+.cele h2{font-size:28px;margin:0 0 8px}
+.cele .stuffBox{text-align:left}.stuffBox h2,.stuffBox > p{text-align:center}.stuffBox h2{font-size:24px}.stuffBox p{margin:0 0 10px}
+.env{display:flex;align-items:center;gap:12px;padding:11px 0;border-bottom:1px solid var(--line)}.env:last-child{border:0}
+.env .ic{width:38px;height:26px;border-radius:5px;flex:none;position:relative;overflow:hidden}.env .ic::after{content:'';position:absolute;left:-2px;right:-2px;top:-14px;height:26px;border-bottom:2px solid rgba(0,0,0,.35);transform:skewY(0);clip-path:polygon(0 0,100% 0,50% 100%);background:rgba(255,255,255,.25)}
+.env span{flex:1;min-width:0}.env span small{display:block;color:var(--mute);font-size:13px}.env b{font-size:22px;font-weight:700}
+.wide2 .sl small{display:block;color:var(--mute);font-size:12px;margin-top:2px}.cele p{color:var(--mute);margin:0 0 22px}
 .cele i{position:absolute;width:8px;height:14px;border-radius:2px;top:-20px;animation:fall 1.6s ease-in forwards}
 @keyframes fall{to{transform:translateY(420px) rotate(540deg);opacity:0}}
 .chips button.rep{background:var(--card2);border-color:var(--grn);display:flex;flex-direction:column;justify-content:center;padding:10px 20px}.chips button.rep small{font-size:13px;color:var(--mute);font-weight:400}
@@ -156,6 +161,7 @@ details.row{padding:0}details.row > summary{cursor:pointer;list-style:none;displ
 .paid.done{background:none;color:var(--grn)}
 .brrow{display:flex;align-items:center;gap:6px}.brrow .brow{flex:1}.mv{display:flex;gap:4px}.mv button{width:38px;height:38px;border:0;border-radius:12px;background:var(--card);color:var(--mute);font-size:16px}
 .ghost{width:100%;height:46px;border-radius:23px;border:1px solid #33363b;background:none;margin-top:10px}
+.tin{width:100%;height:58px;border:0;border-radius:16px;padding:0 16px;background:var(--card);font-size:20px}
 .jarCard{display:flex;gap:18px;align-items:center;background:var(--card);border-radius:20px;padding:16px}
 .jarWrap{position:relative;width:96px;height:124px;flex:none}.jarWrap svg{width:100%;height:100%;display:block}
 .jarFill{transition:transform 1s cubic-bezier(.2,.8,.2,1)}
@@ -188,6 +194,7 @@ details.row{padding:0}details.row > summary{cursor:pointer;list-style:none;displ
 <h3 style="font-size:17px;margin-top:22px">Your split</h3><p class="small">When you log money and pick "Split like normal," this is where it goes.</p><p id="splitEx" style="font-size:15px;margin:8px 0 14px"></p><label>Quick pick</label><div class="seg" id="presetSeg"></div><label>Or set your own (must add to 100%)</label><div class="grid2" id="sSplit"></div><p class="small" id="splitTot"></p>
 </details>
 <div class="sec"><h2>Sounds</h2><p class="small">A little cha-ching when you save money.</p><div class="seg" id="sndSeg"></div></div>
+<div class="sec"><h2>After each shift</h2><p class="small">Show how to split tonight's cash into envelopes.</p><div class="seg" id="stuffSeg"></div></div>
 <div class="sec"><h2>Backup</h2><p class="small" id="bkLast"></p><p class="small">Your data stays on this phone. Save a backup file now and then, and keep it somewhere safe like Google Drive.</p><button class="pill wide" id="bkFile">Save backup file</button><button class="ghost" id="bkCopy">Copy backup code instead</button><label for="bkPick">Restore from a backup file</label><input type="file" id="bkPick" accept=".json,application/json"><label for="bkIn">Restore: paste a backup code here</label><textarea id="bkIn" placeholder="Paste backup code"></textarea><button class="ghost" id="bkRestore">Restore from backup</button></div>
 <div class="sec"><button class="ghost" id="fresh">Start fresh (clear sample data)</button><button class="ghost" id="resample">Load sample data</button></div>
 </section>
@@ -244,6 +251,7 @@ nav .log .plus svg{width:26px;height:26px;stroke-width:2.6}
 <div class="sheet" id="ed" role="dialog" aria-modal="true" aria-label="Edit"><div class="hd"><button id="edCancel">Cancel</button><span></span><span style="width:44px"></span></div><div class="q ed"><h2 id="edTitle"></h2><div id="edBody"></div><p class="small" id="edErr" style="color:var(--warn)"></p></div><div class="ft"><button class="skip" id="edDel">Delete</button><button class="next" id="edSave">Save</button></div></div>
 <div class="sheet" id="schedEd" role="dialog" aria-modal="true" aria-label="Your schedule"><div class="hd"><button id="scCancel">Cancel</button><span></span><span style="width:44px"></span></div><div class="q"><h2>Your schedule</h2><p class="hint">Tap the days you work. Tap again for a double. Tap once more to clear.</p><div class="cal" id="cal"></div><p class="small">Only mark days you know. After your last marked day, the app estimates until you add more.</p></div><div class="ft"><button class="next" id="scSave">Save</button></div></div>
 <div class="cele" id="cele" role="dialog" aria-modal="true" aria-label="Celebration"><div class="box" id="celeBox"><div class="ring"><svg viewBox="0 0 24 24"><path d="M5 12l5 5L20 7"/></svg></div><h2 id="celeT"></h2><p id="celeP"></p><button class="pill wide" id="celeOk">Nice</button></div></div>
+<div class="cele" id="stuff" role="dialog" aria-modal="true" aria-label="Split your cash"><div class="box stuffBox"><h2>Stuff your envelopes</h2><p id="stuffSub"></p><div id="stuffRows"></div><button class="pill wide" id="stuffOk">Done</button><button class="linkb" id="stuffNever" style="display:block;margin:8px auto 0">Don't show this after shifts</button></div></div>
 <div class="toast" id="toast"><span id="toastMsg"></span><button id="undo">Undo</button></div>
 </div>
 
@@ -356,7 +364,7 @@ function model() {
   const norm = e => !e.dest || e.dest === 'split';
   const part = (e, k) => norm(e) ? amtOf(e) * S.split[k] / 100 : (e.dest === k ? amtOf(e) : 0);
   const partAll = k => sum(money_, e => part(e, k)), partCyc = k => sum(money_.filter(inCycle), e => part(e, k));
-  const bonusOf = e => e.kind === 'shift' && norm(e) ? calc(e).bonus : 0;
+  const bonusOf = e => { if (e.kind !== 'shift' || !norm(e)) return 0; const c = calc(e); return Math.max(0, Math.min(c.bonus, c.inHand * S.split.spend / 100 * .5)); };
   const lastPay = pays.map(e => e.date).sort().pop();
   const pendingGross = sum(shifts.filter(e => !lastPay || e.date > iso(addDays(parse(lastPay), -4))), e => calc(e).pending);
   let next = null;
@@ -491,6 +499,9 @@ function render() {
   $('thWrap').style.display = m.learned ? 'none' : '';
   $('thNote').textContent = m.learned ? `Keeping about ${Math.round(m.learned)}% after taxes, learned from your paychecks.` : 'Not sure? Leave it at 80%. It fixes itself once you log a paycheck with its gross pay.';
   $('checkLbl').textContent = m.next ? 'Next check · ' + fmtD(m.next) : 'Next check';
+  { const until = m.jar ? m.jar.nextPay : addDays(m.end, 1), days = Math.max(1, Math.round((until - m.t) / DAY)), sl = Math.max(0, m.spendLeft);
+    $('safe').textContent = money(Math.floor(sl / days * 100) / 100); $('safe').style.color = sl <= 0 && S.log.length ? 'var(--warn)' : '';
+    $('safeSub').textContent = !S.log.length ? 'Log a shift or add your cash to see this' : sl <= 0 ? 'Spending money is used up for now' : days === 1 ? (m.jar ? 'Tip Jar pays you again tomorrow' : 'Last day of your bill month') : 'For each of the next ' + days + ' days, until ' + (m.jar ? 'Tip Jar pays you ' + fmtD(until) : 'your bill month starts over ' + fmtD(until)); }
   $('check').textContent = money(m.nextNet);
   requestAnimationFrame(() => ['cash', 'bank', 'check'].forEach(id => { const el = $(id); el.style.fontSize = ''; let f = 28; while (el.scrollWidth > el.clientWidth && f > 14) { f -= 1; el.style.fontSize = f + 'px'; } }));
 
@@ -635,6 +646,7 @@ function renderSettings() {
   $('sDeds').innerHTML = (S.deds || []).map(x => `<button class="brow" data-ed="deds:${x.id}"><span><b>${esc(x.name)}</b><small>${x.freq === 'month' ? 'Once a month' : 'Every check'}</small></span><b>${money(+x.amt || 0)}</b></button>`).join('');
   $('sJobs').innerHTML = S.jobs.map(j => `<button class="brow" data-ed="jobs:${j.id}"><span><b>${esc(j.name)}</b><small>$${(+j.rate || 0).toFixed(2)}/hr · ${(j.tips || []).length ? j.tips.map(r => esc(r.to) + ' ' + (r.base === 'flat' ? '$' + r.amt : r.pct + '% of ' + {sales:'sales', alcohol:'alcohol', tips:'tips', other:'other sales'}[r.base])).join(', ') : 'no tip-out'}</small></span></button>`).join('');
   $('sndSeg').innerHTML = [[1, 'On'], [0, 'Off']].map(([v, l]) => `<button data-snd="${v}" class="${(S.sound !== false) === !!v ? 'on' : ''}">${l}</button>`).join('');
+  $('stuffSeg').innerHTML = [[1, 'On'], [0, 'Off']].map(([v, l]) => `<button data-stf="${v}" class="${(!S.stuffOff) === !!v ? 'on' : ''}">${l}</button>`).join('');
   $('payAnchor').value = S.payAnchor; $('paySeg').innerHTML = [[7, 'Every week'], [14, 'Every 2 weeks'], [15, 'Twice a month'], [30, 'Once a month']].map(([v, l]) => `<button data-pe="${v}" class="${+S.payEvery === v ? 'on' : ''}">${l}</button>`).join(''); $('takeHome').value = S.takeHome; $('cycleDay').value = S.cycleDay;
   const names = {bills:'Bills', savings:'Savings', buffer:'Buffer', tax:'Tax set-aside', spend:'Spending'};
   $('sSplit').innerHTML = Object.keys(names).map(k => `<div><label for="sp-${k}">${names[k]} %</label><input id="sp-${k}" inputmode="decimal" data-split="${k}" value="${S.split[k]}"></div>`).join('');
@@ -716,6 +728,7 @@ const splitTot = () => {
   const sp = S.split; $('splitEx').innerHTML = `Every <b>$100</b> you take home → <b>$${+sp.bills}</b> bills · <b>$${+sp.savings}</b> savings · <b>$${+sp.buffer}</b> buffer · <b>$${+sp.tax}</b> tax · <b>$${+sp.spend}</b> spending`;
   $('presetSeg').innerHTML = Object.entries(PRESETS).map(([k, [l, v]]) => `<button data-pre="${k}" class="${Object.keys(v).every(x => +sp[x] === v[x]) ? 'on' : ''}">${l}</button>`).join('');
 };
+document.addEventListener('click', e => { const b = e.target.closest('[data-stf]'); if (b) { S.stuffOff = b.dataset.stf !== '1'; save(); renderSettings(); } });
 document.addEventListener('click', e => { const b = e.target.closest('[data-snd]'); if (b) { S.sound = b.dataset.snd === '1'; save(); renderSettings(); if (S.sound) sfx('coin'); } });
 document.addEventListener('click', e => { const b = e.target.closest('[data-pre]'); if (b) { S.split = {...PRESETS[b.dataset.pre][1]}; S.sample = false; save(); render(); } });
 const onEdit = (e, done) => {
@@ -775,6 +788,21 @@ function celebrate(title, sub) {
   $('cele').classList.add('on'); sfx('cash');
 }
 let AC = null;
+function showStuff(e, after) {
+  const c = calc(e), cash = Math.floor(c.inHand + .0001); if (cash < 1) { if (after) after(); return; }
+  const m = model(), sp = S.split, nm = !e.dest || e.dest === 'split', raw = {bills:0, savings:0, buffer:0, tax:0, spend:0};
+  if (nm) { Object.keys(raw).forEach(k => raw[k] = cash * (+sp[k] || 0) / 100); const bn = Math.max(0, Math.min(raw.spend * .5, c.bonus * cash / Math.max(1, c.inHand))); raw.spend -= bn; raw.buffer += bn; } else if (raw[e.dest] != null) raw[e.dest] = cash;
+  const amt = {}; let used = 0; Object.keys(raw).forEach(k => { amt[k] = Math.floor(raw[k]); used += amt[k]; });
+  const top = Object.keys(raw).sort((a, b) => raw[b] - raw[a])[0]; amt[top] += cash - used;
+  const nb = m.bills.find(b => b.st !== 'ok'), g = m.goals.find(x => x.saved < x.target);
+  const L = {bills:['Bills', nb ? 'Next up: ' + nb.name : 'All covered, getting ahead', '#00d26a'], savings:['Savings', g ? 'For ' + g.name : 'Your savings pot', '#4da3ff'], buffer:['Slow-week buffer', 'For slow nights', '#ffb340'], tax:['Tax set-aside', 'For tax time', '#b18cff'], spend:[m.jar ? 'Tip Jar' : 'Spending money', m.jar ? 'Pays you on payday' : 'Yours to spend', '#ff7aa8']};
+  $('stuffSub').textContent = 'You took home ' + money(cash) + ' in cash tonight. Split it like this:' + (c.pending > 0 && +e.card && !e.paidOut ? ' (card tips come on your paycheck)' : '');
+  $('stuffRows').innerHTML = Object.keys(L).filter(k => amt[k] > 0).map(k => `<div class="env"><div class="ic" style="background:${L[k][2]}"></div><span>${L[k][0]}<small>${esc(L[k][1])}</small></span><b>$${amt[k]}</b></div>`).join('') + (c.inHand - cash >= .01 ? '<p class="small" style="margin-top:8px">Keep the change.</p>' : '');
+  STUFF_AFTER = after || null; $('stuff').classList.add('on');
+}
+let STUFF_AFTER = null;
+$('stuffOk').onclick = () => { $('stuff').classList.remove('on'); const f = STUFF_AFTER; STUFF_AFTER = null; if (f) setTimeout(f, 200); };
+$('stuffNever').onclick = () => { S.stuffOff = true; save(); $('stuffOk').onclick(); toast('Turned off. Turn it back on in Settings.'); };
 function sfx(kind) {
   if (S.sound === false) return;
   try { AC = AC || new (window.AudioContext || window.webkitAudioContext)(); if (AC.state === 'suspended') AC.resume(); const t0 = AC.currentTime + .02;
@@ -852,6 +880,14 @@ const FLOW = {
       html:() => { const f = D.freq || 'week'; if (D.sugFor !== f) { const b = D.baseWk || 0; D.weekly = b ? (f === 'day' ? Math.max(1, Math.floor(b / 7)) : f === 'week' ? Math.round(b) : Math.max(5, Math.round(b * jarDays(f) / 7 / 5) * 5)) : ''; D.sugFor = f; } return moneyQ('weekly'); }},
     {q:'What day should it pay you?', auto:true, skipIf:() => D.act === 'amt' || D.act === 'off' || (D.freq || 'week') !== 'week', html:() => chips('day', [['1','Monday'],['2','Tuesday'],['3','Wednesday'],['4','Thursday'],['5','Friday'],['6','Saturday'],['0','Sunday']])},
     {q:'Look right?', review:true}],
+  setup: [{q:'What\'s your rent?', hint:'Or your biggest monthly bill. Skip if you don\'t pay rent. You can add your other bills after.', optional:true, html:() => moneyQ('rent')},
+    {q:'What day is it due?', auto:true, skipIf:() => !+D.rent, html:() => chips('rentDay', [['1','The 1st'],['5','The 5th'],['15','The 15th'],['other','Another day']])},
+    {q:'Which day of the month?', skipIf:() => !+D.rent || D.rentDay !== 'other', html:() => `<div class="money"><input id="mIn" data-k="rentDayN" inputmode="numeric" value="${D.rentDayN ?? ''}" placeholder="1 to 31"></div>`},
+    {q:'Where do you work?', hint:'Place and role, like "Main St Grill · Server". You can add more jobs later.', optional:true, html:() => `<input id="tIn" data-k="jobName" class="tin" value="${esc(D.jobName || '')}" placeholder="Main St Grill · Server" autocomplete="off">`},
+    {q:'Hourly wage there?', hint:'Check your pay stub. Tipped wages are often low, like $2.13.', optional:true, skipIf:() => !D.jobName, html:() => moneyQ('rate')},
+    {q:'How often do you get paid?', auto:true, html:() => chips('payEvery', [['7','Every week'],['14','Every 2 weeks'],['15','Twice a month'],['30','Once a month']])},
+    {q:'When was your last payday?', html:() => `<input type="date" id="tIn" data-k="payAnchor" class="tin" value="${D.payAnchor || iso(today())}">`},
+    {q:'You\'re all set', review:true}],
   jarIn: [{q:'Where\'s the money coming from?', auto:true, html:() => chips('src', [['spend','From my spending money'],['cash','Extra cash I have'],['bank','Extra money in my bank']])}, {q:'How much are you putting in the jar?', hint:() => D.src === 'spend' ? 'It moves from your spending money into your Tip Jar.' : D.src === 'cash' ? 'It adds to your cash and goes in the jar.' : 'It adds to your bank and goes in the jar.', html:() => moneyQ('amount')}, {q:'Look right?', review:true}],
   jarOut: [{q:'How much are you taking out?', hint:'It goes to your spending money.', html:() => moneyQ('amount')}, {q:'Look right?', review:true}],
   fromsav: [{q:'How much did you take from savings?', hint:'Comes out of your savings pot.', html:() => moneyQ('amount')}, {q:'What\'s it for?', auto:true, skipIf:() => D.dir === 'in', html:() => chips('to', [['bills','Bills'],['spend','Spending money'],['used','Already spent it']])}, {q:'On what?', auto:true, skipIf:() => D.to !== 'used', html:() => chips('what', CATS)}, {q:'Paid with?', auto:true, skipIf:() => D.to !== 'used', html:() => chips('via', [['cash','Cash'],['card','Card (bank)']])}, {q:'Look right?', review:true}]
@@ -893,12 +929,17 @@ function payCheckRows() {
   const card = sh.reduce((a, e) => a + (e.paidOut ? 0 : +e.card || 0), 0), wage = sh.reduce((a, e) => a + calc(e).wage, 0);
   return [['You logged card tips', money2(card)], ['You logged hourly pay', money2(wage)], ['Compare to your stub', 'If it\'s way off, ask']];
 }
+const ordinal = n => n + (n % 10 === 1 && n !== 11 ? 'st' : n % 10 === 2 && n !== 12 ? 'nd' : n % 10 === 3 && n !== 13 ? 'rd' : 'th');
+const setupDay = () => Math.min(31, Math.max(1, D.rentDay === 'other' ? (+D.rentDayN || 1) : (+D.rentDay || 1)));
 function reviewHTML() {
   const k = D.kind;
   let rows;
   if (k === 'shift') { const c = calc(D); rows = [['Shift', D.shift], ['Job', job(D.job).name], ['Cash tips', money2(+D.cash || 0)], ['Card tips', money2(+D.card || 0) + (+D.card ? (D.paidOut ? ' · paid tonight' : ' · on paycheck') : '')], ['Tip-out paid', money2(c.tipOut) + ((job(D.job).tips || []).length > 1 ? ' (' + job(D.job).tips.map(r => r.to + ' ' + money(ruleAmt(r, basesOf(D)))).join(', ') + ')' : '')], ['Tip-out received', money2(+D.tipIn || 0)], ['Hours', +D.hours || 0]].concat(+D.sales ? [['Tips % of sales', Math.round(((+D.cash || 0) + (+D.card || 0)) / +D.sales * 100) + '%']] : []).concat([ ['In your pocket tonight', money2(c.inHand)], ['Coming on next check', money2(c.pending)]]); }
   else rows = (k === 'setcash' || k === 'setbank' ? [] : [['Amount', money2(+D.amount || 0)]]).concat(k === 'spend' ? [['Category', D.cat]] : []).concat(k === 'jarIn' ? [['From', {spend:'Spending money', cash:'Extra cash', bank:'Extra money in bank'}[D.src] || '']] : []).concat(k === 'buffer' || k === 'taxout' ? [['', D.dir === 'in' ? 'Adding to ' + (k === 'buffer' ? 'buffer' : 'tax set-aside') : 'Taking out of ' + (k === 'buffer' ? 'buffer' : 'tax set-aside')]] : []).concat(k === 'setbank' ? [['Bank was', money(D.prev || 0)], ['Bank will be', money(+D.amount || 0)], [(+D.amount || 0) >= (D.prev || 0) ? 'Extra goes to' : 'Difference', (+D.amount || 0) >= (D.prev || 0) ? ({split:'Split like normal', bills:'Bills', savings:'Savings goals', buffer:'Slow-week buffer', spend:'Spending money'}[D.dest] || '—') : '-' + money((D.prev || 0) - (+D.amount || 0)) + ' from spending money']] : []).concat(k === 'setcash' ? [['Cash was', money(D.prev || 0)], ['Cash will be', money(+D.amount || 0)], [(+D.amount || 0) >= (D.prev || 0) ? 'Extra goes to' : 'Difference', (+D.amount || 0) >= (D.prev || 0) ? ({split:'Split like normal', bills:'Bills', savings:'Savings goals', buffer:'Slow-week buffer', spend:'Spending money'}[D.dest] || '—') : '-' + money((D.prev || 0) - (+D.amount || 0)) + ' from spending money']] : []).concat(k === 'have' ? [['Goes to', {split:'Split like normal', bills:'Bills', savings:'Savings goals', buffer:'Slow-week buffer', spend:'Spending money'}[D.dest]]] : []).concat(D.to ? [['For', {bills:'Bills', spend:'Spending money', used:'Already spent'}[D.to]]] : []).concat(D.to === 'used' && D.what ? [['On', D.what]] : []).concat(D.via ? [['Paid with', D.via === 'card' ? 'Card (bank)' : 'Cash']] : []).concat(k === 'save' ? [['Goal', (S.goals.find(g => g.id === D.goal) || {}).name || '']] : []).concat(k === 'pay' && +D.gross ? [['Gross pay', money2(+D.gross)], ['Take-home', Math.round(+D.amount / +D.gross * 100) + '%']] : []).concat(k === 'pay' ? payCheckRows() : []);
   const dest = (k === 'shift' || k === 'pay') ? `<label class="dlab">Put this money toward</label><div class="seg" id="destSeg">${[['split','Split like normal'],['bills','All to bills'],['spend','All to spending'],['savings','All to savings'],['buffer','All to buffer']].map(([v, l]) => `<button data-dest="${v}" class="${(D.dest || 'split') === v ? 'on' : ''}">${l}</button>`).join('')}</div>` : '';
+  if (k === 'setup') { const pe = {7:'Every week', 14:'Every 2 weeks', 15:'Twice a month', 30:'Once a month'};
+    rows = (+D.rent ? [['Rent', money(+D.rent) + ' · due the ' + ordinal(setupDay())]] : []).concat(D.jobName ? [['Job', D.jobName + (+D.rate ? ' · ' + money2(+D.rate) + '/hr' : '')]] : []).concat([['Paid', pe[+D.payEvery] || 'Every 2 weeks'], ['Last payday', fmtD(parse(D.payAnchor || iso(today())))]]);
+    return `<div class="review">${rows.map(([a, b]) => `<div class="kv"><span>${a}</span><b>${esc(b)}</b></div>`).join('')}</div><p class="hint" style="margin-top:16px">Next, tap Cash and Bank on Home to enter what you have right now. Add other bills and goals in Settings anytime.</p>`; }
   if (k === 'jar') { const dn = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday']; rows = D.act === 'off' ? [['Tip Jar', 'Turning off'], ['Spending money', 'Goes back to your bill-month split']] : [['Pay', money(+D.weekly || 0) + ' ' + UNIT[D.freq || 'week'][3]], ['When', (D.freq || 'week') === 'week' ? 'Every ' + dn[+D.day] : D.freq === 'day' ? 'Every day' : 'With each paycheck (' + payLbl() + ')']].concat(S.jar && S.jar.on ? [] : [['Starts with', money(Math.max(0, model().spendLeft)) + ' (your spending money now)']]);
     return `<div class="review">${rows.map(([a, b]) => `<div class="kv"><span>${a}</span><b>${esc(b)}</b></div>`).join('')}</div>`; }
   return dest + `<div class="review" style="margin-top:${dest ? 18 : 0}px"><div class="kv"><span>Date</span><input type="date" id="dIn" aria-label="Date" value="${D.date}"></div>${rows.map(([a, b]) => `<div class="kv"><span>${a}</span><b>${esc(b)}</b></div>`).join('')}${k === 'shift' && (+D.cash || +D.card) ? `<div class="kv"><span>Auto-gratuity<small class="nt" style="display:block;font-size:12px">Large-party charge in your tips</small></span><input id="agIn" aria-label="Auto-gratuity" inputmode="decimal" placeholder="$0" value="${+D.autoGrat ? D.autoGrat : ''}" style="max-width:110px;text-align:right"></div>` : ''}${k === 'shift' ? `<div class="kv"><span>Note</span><input id="nIn" aria-label="Note" maxlength="80" placeholder="Optional" value="${esc(D.note || '')}"></div>` : ''}</div>`;
@@ -908,6 +949,12 @@ function next() {
   grab();
   const vs = visible(), s = vs[si];
   if (s.review) {
+    if (D.kind === 'setup') { const t = today();
+      if (+D.rent) { const d = setupDay(), mk = (y, mo) => new Date(y, mo, Math.min(d, new Date(y, mo + 1, 0).getDate())); let nx = mk(t.getFullYear(), t.getMonth()); if (nx < t) nx = mk(t.getFullYear(), t.getMonth() + 1);
+        S.bills.push({id: uid(), name: 'Rent', amt: +D.rent, freq: 'monthly', next: iso(nx)}); S.cycleDay = d >= 28 ? 1 : d + 1; }
+      if (D.jobName) S.jobs.push({id: uid(), name: D.jobName, rate: +D.rate || 0, tips: []});
+      S.payEvery = +D.payEvery || 14; S.payAnchor = D.payAnchor || iso(t); S.sample = false; save(); closeLog(); render(); sfx('coin');
+      toast('You\'re set. Tap Cash and Bank to add what you have now.'); return; }
     if (D.kind === 'jar') { const old = S.jar ? JSON.parse(JSON.stringify(S.jar)) : null, tk = iso(today()), amt = +D.weekly || 0, on = S.jar && S.jar.on;
       if (D.act !== 'off' && D.act !== 'day' && !amt) { toast('Enter a weekly amount'); return; }
       if (D.act === 'off') S.jar = {...S.jar, on:false};
@@ -940,7 +987,8 @@ function next() {
       if (R1.day.v > R0.day.v + .004 && R1.day.k === e.date) rec = ['New record: best day ever', money(R1.day.v) + ' in one day. Your old best was ' + money(R0.day.v) + '.'];
       else if (R1.week.v > R0.week.v + .004 && R1.week.k === wk) rec = ['New record: best week ever', money(R1.week.v) + ' this week. Your old best was ' + money(R0.week.v) + '.'];
       else if (R0.dow[g] && R1.dow[g].v > R0.dow[g].v + .004 && R1.dow[g].d === e.date) rec = ['t', 'New best ' + DOWN[g] + ': ' + money(R1.dow[g].v) + ' 🎉']; }
-    if (rec && rec[0] !== 't') setTimeout(() => celebrate(rec[0], rec[1]), 900);
+    const cont = rec && rec[0] !== 't' ? () => celebrate(rec[0], rec[1]) : null;
+    if (c && !S.stuffOff && c.inHand >= 1) setTimeout(() => showStuff(e, cont), 900); else if (cont) setTimeout(cont, 900);
     toast(rec && rec[0] === 't' ? rec[1] : c ? 'Saved · ' + money(c.total) + ' earned' : 'Saved', () => { S.log = S.log.filter(x => x.id !== e.id); });
     return;
   }
@@ -965,7 +1013,7 @@ $('qClose').onclick = closeLog;
 $('logBtn').onclick = openLog;
 addEventListener('keydown', e => { if (e.key === 'Escape') closeLog(); });
 
-$('wFresh').onclick = () => { S = blank(); save(); $('welcome').classList.remove('on'); render(); document.querySelector('nav [data-v=set]').click(); toast('Add your bills and jobs here. Then use + → Money I already have.'); };
+$('wFresh').onclick = () => { S = blank(); save(); $('welcome').classList.remove('on'); render(); openLog(); D.kind = 'setup'; D.payEvery = '14'; steps = FLOW.setup.slice(); si = 0; draw(); };
 $('wDemo').onclick = () => { save(); $('welcome').classList.remove('on'); render(); };
 if (firstRun) $('welcome').classList.add('on');
 render();
